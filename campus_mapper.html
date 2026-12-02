@@ -1,0 +1,3066 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>湛江科技学院新湖校区 - 免 Key 高德底图路网制图工具</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+    .sidebar {
+      width: 400px;
+      min-width: 350px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      z-index: 1000;
+    }
+    .sidebar-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #162032;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .sidebar-header h1 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 3px;
+    }
+    .sidebar-header p {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .autosave-badge {
+      font-size: 11px;
+      color: #86efac;
+      background: rgba(21, 128, 61, 0.25);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      padding: 3px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+    .toolbar {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .btn-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .btn-group-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .btn-group-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    button, .btn-label {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      user-select: none;
+    }
+    button:hover:not(:disabled), .btn-label:hover {
+      border-color: var(--primary);
+      background: #2f4059;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    button.active {
+      background: var(--primary);
+      color: #0f172a;
+      border-color: var(--primary);
+      font-weight: 700;
+    }
+    button.btn-success {
+      background: #15803d;
+      border-color: #22c55e;
+      font-weight: 700;
+    }
+    button.btn-success:hover:not(:disabled) {
+      background: #16a34a;
+    }
+    button.btn-warning {
+      background: #b45309;
+      border-color: #f59e0b;
+      font-weight: 700;
+    }
+    button.btn-danger {
+      background: #991b1b;
+      border-color: #ef4444;
+    }
+    button.btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+    button.btn-sm {
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+    .status-banner {
+      padding: 8px 14px;
+      font-size: 12px;
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      color: #bae6fd;
+      line-height: 1.45;
+    }
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: #162032;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      padding: 9px 6px;
+      font-size: 12px;
+      color: var(--muted);
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+      background: var(--panel);
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 700;
+    }
+    .list-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 14px;
+    }
+    .card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+    }
+    .card.selected {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.5);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      word-break: break-all;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-right: 4px;
+    }
+    .badge-junc {
+      background: #a855f7;
+      color: #ffffff;
+    }
+    .card-desc {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      line-height: 1.4;
+      word-break: break-all;
+    }
+    .card-meta {
+      font-size: 11px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .sidebar-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: #162032;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .map-wrapper {
+      flex: 1;
+      position: relative;
+      height: 100vh;
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+      background: #0b1120;
+    }
+    .map-top-guide {
+      position: absolute;
+      top: 12px;
+      left: 52px;
+      right: 280px;
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.90);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #e2e8f0;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+    }
+    .map-top-guide.drawing {
+      border-color: #f59e0b;
+      background: rgba(30, 27, 18, 0.92);
+      color: #fef08a;
+    }
+    .draw-actions {
+      display: none;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .draw-actions.show {
+      display: flex;
+    }
+    /* 右上角独立图层管理悬浮面板 */
+    .layer-panel {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 256px;
+      z-index: 900;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      font-size: 12px;
+      overflow: hidden;
+    }
+    .layer-panel-header {
+      padding: 8px 10px;
+      background: rgba(30, 41, 59, 0.95);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .layer-panel-body {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+    .layer-panel.collapsed .layer-panel-body {
+      display: none;
+    }
+    .layer-section-title {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    .layer-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 3px 0;
+    }
+    .layer-item label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex: 1;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .opacity-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0 4px 18px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .opacity-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .layer-divider {
+      border-top: 1px solid var(--border);
+      margin: 2px 0;
+    }
+    .vertex-tooltip {
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      border: 1px solid #38bdf8;
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .edge-tooltip {
+      background: rgba(30, 41, 59, 0.92);
+      color: #fde047;
+      border: 1px solid #f59e0b;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .spot-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0ea5e9;
+      border: 2.5px solid #ffffff;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.55);
+    }
+    .junction-icon {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #a855f7;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.55);
+    }
+    .junction-icon.selected {
+      width: 15px;
+      height: 15px;
+      background: #f59e0b;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.45);
+    }
+    .waypoint-handle {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+      cursor: move;
+    }
+    .midpoint-handle {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.75);
+      border: 1.5px dashed #ffffff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.5);
+      cursor: grab;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+      padding: 20px;
+    }
+    .modal-backdrop.show {
+      display: flex;
+    }
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 560px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal.modal-lg {
+      max-width: 780px;
+    }
+    .modal h2 {
+      font-size: 16px;
+      color: var(--primary);
+    }
+    .warn-banner {
+      background: rgba(180, 83, 9, 0.25);
+      border: 1px solid #f59e0b;
+      color: #fde68a;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    .code-preview {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      color: #a7f3d0;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      max-height: 360px;
+      overflow: auto;
+      white-space: pre;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+    input[type="file"] { display: none; }
+    .empty-hint {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 30px 10px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div>
+        <h1>新湖校区折线制图工具</h1>
+        <p>独立图层控制 · 分段路网 · 拓扑合并导出</p>
+      </div>
+      <div class="autosave-badge" id="autosaveBadge">尚未保存</div>
+    </div>
+
+    <div class="toolbar">
+      <div class="btn-group">
+        <button id="modeBrowse" class="active" onclick="setMode('browse')">浏览/编辑</button>
+        <button id="modeAddSpot" onclick="setMode('addSpot')">+ 添加景点</button>
+        <button id="modeDrawRoad" onclick="setMode('drawRoad')">+ 绘制路网</button>
+      </div>
+      <div class="btn-group-4">
+        <button id="btnUndo" onclick="undo()" disabled title="撤销 (Ctrl+Z)">↶ 撤销</button>
+        <button id="btnRedo" onclick="redo()" disabled title="重做 (Ctrl+Y)">↷ 重做</button>
+        <button id="btnClearConfirm" class="btn-danger" onclick="openModal('clearConfirmModal')">清空重绘</button>
+        <label class="btn-label" for="bgImageInput" title="导入本地图片作为底图">本地底图</label>
+        <input id="bgImageInput" type="file" accept="image/*" onchange="handleLocalImageUpload(event)" />
+      </div>
+      <div class="btn-group-2" id="offlineControlRow" style="display:none;">
+        <button id="btnCalibrate" onclick="startCalibration()">标定图片比例尺</button>
+        <button id="btnBackOnline" onclick="switchToOnlineMode()">切回在线坐标系</button>
+      </div>
+      <button id="btnHealthCheck" onclick="toggleHealthCheckMode()" title="高亮区分有效路网、断头路段与冗余支路">🔍 体检高亮未导出路段</button>
+    </div>
+
+    <div class="status-banner" id="statusBanner">
+      当前模式：<b>浏览/编辑</b>。可拖拽景点/路口微调位置，点击道路调整拐点。
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tabSpots" onclick="switchTab('spots')">景点 (<span id="spotCount">0</span>)</button>
+      <button class="tab-btn" id="tabRoads" onclick="switchTab('roads')">路段 (<span id="roadCount">0</span>)</button>
+      <button class="tab-btn" id="tabJunctions" onclick="switchTab('junctions')">路口 (<span id="junctionCount">0</span>)</button>
+    </div>
+
+    <div class="list-container" id="listContainer"></div>
+
+    <div class="sidebar-footer">
+      <div class="btn-group-2">
+        <button onclick="exportJSON()">导出 JSON 备份</button>
+        <label class="btn-label" for="jsonImportInput">导入 JSON 恢复</label>
+        <input id="jsonImportInput" type="file" accept=".json" onchange="importJSON(event)" />
+      </div>
+      <button class="btn-success" onclick="openExportCModal()">生成并复制 C 初始化代码</button>
+    </div>
+  </aside>
+
+  <main class="map-wrapper">
+    <div class="map-top-guide" id="mapTopGuide">
+      <span id="mapGuideText">浏览/编辑模式：拖拽景点或路口微调，点击路段可编辑拐点。</span>
+      <div class="draw-actions" id="drawActionButtons">
+        <button class="btn-sm btn-warning" onclick="undoDrawingPoint()">撤回上一点</button>
+        <button class="btn-sm btn-success" onclick="finishCurrentRoadSegment()">完成当前路段</button>
+        <button class="btn-sm btn-danger" onclick="cancelRoadDrawing(true)">取消</button>
+      </div>
+    </div>
+
+    <!-- 右上角独立图层管理面板 -->
+    <div class="layer-panel" id="layerPanel">
+      <div class="layer-panel-header">
+        <span>图层与底图管理</span>
+        <div style="display:flex;gap:4px;">
+          <button class="btn-sm" onclick="resetCampusView()" title="定位至新湖校区">定位</button>
+          <button class="btn-sm" onclick="toggleLayerPanelCollapse()" id="btnToggleLayerPanel">收起</button>
+        </div>
+      </div>
+      <div class="layer-panel-body" id="layerPanelBody"></div>
+    </div>
+
+    <div id="map"></div>
+  </main>
+
+  <!-- 景点编辑/新建弹窗 -->
+  <div class="modal-backdrop" id="spotModal">
+    <div class="modal">
+      <h2 id="spotModalTitle">添加校园景点</h2>
+      <div class="form-group">
+        <label>景点名称（建议简短清晰，如：知行楼、图书馆）</label>
+        <input type="text" id="vNameInput" placeholder="请输入景点名称" />
+      </div>
+      <div class="form-group">
+        <label>景点详细介绍</label>
+        <textarea id="vDescInput" placeholder="请输入该景点的功能、位置或特色介绍..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button onclick="closeModal('spotModal')">取消</button>
+        <button class="btn-success" onclick="saveSpotModal()">保存景点</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 路段距离编辑弹窗 -->
+  <div class="modal-backdrop" id="roadModal">
+    <div class="modal">
+      <h2>修改路段距离</h2>
+      <div class="form-group">
+        <label id="roadModalLabel">路段距离（米，整型）</label>
+        <input type="number" id="eDistInput" min="1" step="1" />
+      </div>
+      <div class="modal-actions">
+        <button onclick="closeModal('roadModal')">取消</button>
+        <button class="btn-success" onclick="saveRoadModal()">保存距离</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 清空重绘二次确认弹窗 -->
+  <div class="modal-backdrop" id="clearConfirmModal">
+    <div class="modal">
+      <h2 style="color:#ef4444;">确认清空重绘？</h2>
+      <p style="font-size:13px;color:var(--text);line-height:1.6;">
+        此操作将清空画布上的<b>所有景点、路口节点、路网分段与本地路网缓存</b>（自定义瓦片图层配置会保留）。确定要继续吗？
+      </p>
+      <div class="modal-actions">
+        <button onclick="closeModal('clearConfirmModal')">取消</button>
+        <button class="btn-danger" onclick="confirmClearAll()">确认清空</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加自定义瓦片图层弹窗 -->
+  <div class="modal-backdrop" id="customLayerModal">
+    <div class="modal">
+      <h2>添加自定义瓦片图层</h2>
+      <div class="form-group">
+        <label>图层名称</label>
+        <input type="text" id="clNameInput" placeholder="例如：OpenStreetMap / 校园高清瓦片" />
+      </div>
+      <div class="form-group">
+        <label>瓦片 URL 模板（需包含 {x}、{y}、{z}，可选 {s}）</label>
+        <input type="text" id="clUrlInput" placeholder="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
+      </div>
+      <div class="form-group">
+        <label>图层类型</label>
+        <select id="clTypeSelect">
+          <option value="base">底图（与其他底图单选互斥）</option>
+          <option value="overlay">叠加层（可与底图同时开启并调透明度）</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>最大原生缩放级别 maxNativeZoom（超出后自动拉伸防白屏，默认 18）</label>
+        <input type="number" id="clMaxNativeInput" min="1" max="21" value="18" />
+      </div>
+      <div class="modal-actions">
+        <button onclick="closeModal('customLayerModal')">取消</button>
+        <button class="btn-success" onclick="saveCustomLayerModal()">添加图层</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 标定比例尺弹窗 -->
+  <div class="modal-backdrop" id="calibModal">
+    <div class="modal">
+      <h2>标定本地图片比例尺</h2>
+      <div class="form-group">
+        <label>请输入刚才点击的两点之间的实际地理距离（单位：米）</label>
+        <input type="number" id="calibDistInput" min="1" step="1" value="100" />
+      </div>
+      <div class="modal-actions">
+        <button onclick="cancelCalibration()">取消</button>
+        <button class="btn-success" onclick="confirmCalibration()">确认标定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- C 代码导出弹窗 -->
+  <div class="modal-backdrop" id="exportCModal">
+    <div class="modal modal-lg">
+      <h2>C 语言初始化代码（自动拓扑合并路口后导出）</h2>
+      <div class="warn-banner" id="exportWarnBanner" style="display:none;"></div>
+      <p style="font-size:12px;color:var(--muted);">
+        已自动沿路口节点合并分段路网为景点直连边，坐标按 <code>cos(lat)</code> 保持地理纵横比、翻转 Y 轴并归一化至 <code>[0.08, 0.92]</code>。
+      </p>
+      <div class="code-preview" id="cCodeOutput"></div>
+      <div class="modal-actions">
+        <button onclick="enableHealthCheckFromModal()">🔍 体检高亮未导出路段</button>
+        <button onclick="closeModal('exportCModal')">关闭</button>
+        <button class="btn-success" onclick="copyCCode()">一键复制到剪贴板</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    const CAMPUS_CENTER = [21.2585, 110.2645];
+    const DEFAULT_ZOOM = 17;
+    const STORAGE_KEY = 'xinhu_campus_mapper_v3';
+    const CUSTOM_LAYERS_KEY = 'xinhu_campus_custom_layers_v1';
+    const MAX_HISTORY = 60;
+    const SNAP_PX = 18;
+
+    let map = null;
+    let isOfflineMode = false;
+    let metersPerPixel = 0.5;
+    let localImageOverlay = null;
+    let localImageMeta = null; // { src, w, h }
+
+    // 5 个专属图层组（严禁直接 addTo(map)）
+    let roadLayerGroup = null;
+    let junctionLayerGroup = null;
+    let spotLayerGroup = null;
+    let handleLayerGroup = null;
+    let tempDrawLayerGroup = null;
+
+    // 独立瓦片图层实例与配置
+    let activeBaseLayerId = 'std'; // 'std' | 'sat' | 'blank' | 'local' | customBaseId
+    let showAmapRoadOverlay = false;
+    let amapRoadOpacity = 0.85;
+    let showJunctions = true;
+    let showDistances = true;
+    let customLayers = []; // [{ id, name, url, type: 'base'|'overlay', maxNativeZoom, enabled, opacity }]
+    let tileLayerInstances = new Map(); // id -> L.tileLayer
+
+    // 标定状态
+    let calibPoints = [];
+    let calibMarkers = [];
+    let calibLine = null;
+
+    // 交互状态机
+    let currentMode = 'browse'; // 'browse' | 'addSpot' | 'drawRoad' | 'calibrate'
+    let currentTab = 'spots';
+
+    let drawingActive = false;
+    let drawingStartNode = null;
+    let drawingPoints = [];
+    let currentSnapNode = null;
+    let lastCursorLatLng = null;
+
+    let selectedRoadIndex = null;
+    let selectedJunctionId = null;
+    let isHealthCheckMode = false;
+    let pendingLatLng = null;
+    let editingSpotId = null;
+    let editingRoadIndex = null;
+
+    // 核心内存数据
+    let spots = [];
+    let junctions = [];
+    let roadSegments = [];
+
+    let historyStack = [];
+    let historyIndex = -1;
+
+    // ========================================================================
+    // 地图初始化与 5 大专属图层组
+    // ========================================================================
+    function initOnlineMap(initialCenter = CAMPUS_CENTER, initialZoom = DEFAULT_ZOOM) {
+      if (map) map.remove();
+      isOfflineMode = false;
+      document.getElementById('offlineControlRow').style.display = 'none';
+
+      map = L.map('map', {
+        center: initialCenter,
+        zoom: initialZoom,
+        maxZoom: 21
+      });
+
+      initMapLayerGroups();
+      buildTileLayers();
+      applyTileLayerVisibility();
+      bindMapEvents();
+      renderLayerPanel();
+      renderAll();
+    }
+
+    function initMapLayerGroups() {
+      roadLayerGroup = L.layerGroup().addTo(map);
+      junctionLayerGroup = L.layerGroup().addTo(map);
+      spotLayerGroup = L.layerGroup().addTo(map);
+      handleLayerGroup = L.layerGroup().addTo(map);
+      tempDrawLayerGroup = L.layerGroup().addTo(map);
+    }
+
+    function buildTileLayers() {
+      tileLayerInstances.clear();
+
+      // 高德纯卫星影像
+      tileLayerInstances.set('sat', L.tileLayer(
+        'https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}',
+        { subdomains: ['1', '2', '3', '4'], maxNativeZoom: 17, maxZoom: 21 }
+      ));
+
+      // 高德标准地图
+      tileLayerInstances.set('std', L.tileLayer(
+        'https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',
+        { subdomains: ['1', '2', '3', '4'], maxNativeZoom: 18, maxZoom: 21 }
+      ));
+
+      // 高德路网与文字注记（独立叠加层）
+      tileLayerInstances.set('amap_road_overlay', L.tileLayer(
+        'https://webst0{s}.is.autonavi.com/appmaptile?style=8&x={x}&y={y}&z={z}',
+        { subdomains: ['1', '2', '3', '4'], maxNativeZoom: 17, maxZoom: 21, opacity: amapRoadOpacity, zIndex: 450 }
+      ));
+
+      // 自定义瓦片图层
+      customLayers.forEach(cl => {
+        const opts = {
+          maxNativeZoom: cl.maxNativeZoom || 18,
+          maxZoom: 21,
+          opacity: cl.type === 'overlay' ? (cl.opacity ?? 0.85) : 1.0,
+          zIndex: cl.type === 'overlay' ? 460 : 100
+        };
+        if (cl.url.includes('{s}')) opts.subdomains = ['1', '2', '3', '4'];
+        tileLayerInstances.set(cl.id, L.tileLayer(cl.url, opts));
+      });
+    }
+
+    function applyTileLayerVisibility() {
+      if (!map || isOfflineMode) return;
+
+      // 先移除所有瓦片层
+      tileLayerInstances.forEach(layer => {
+        if (map.hasLayer(layer)) map.removeLayer(layer);
+      });
+
+      // 1. 挂载互斥底图（blank 则不挂载任何瓦片层）
+      if (activeBaseLayerId !== 'blank' && activeBaseLayerId !== 'local') {
+        const baseLayer = tileLayerInstances.get(activeBaseLayerId);
+        if (baseLayer) baseLayer.addTo(map);
+      }
+
+      // 2. 挂载高德路网注记叠加层
+      if (showAmapRoadOverlay) {
+        const roadOv = tileLayerInstances.get('amap_road_overlay');
+        if (roadOv) {
+          roadOv.setOpacity(amapRoadOpacity);
+          roadOv.addTo(map);
+        }
+      }
+
+      // 3. 挂载自定义叠加层
+      customLayers.forEach(cl => {
+        if (cl.type === 'overlay' && cl.enabled) {
+          const ov = tileLayerInstances.get(cl.id);
+          if (ov) {
+            ov.setOpacity(cl.opacity ?? 0.85);
+            ov.addTo(map);
+          }
+        }
+      });
+    }
+
+    // ========================================================================
+    // 图层管理面板 UI 与自定义图层持久化
+    // ========================================================================
+    function toggleLayerPanelCollapse() {
+      const panel = document.getElementById('layerPanel');
+      panel.classList.toggle('collapsed');
+      document.getElementById('btnToggleLayerPanel').textContent =
+        panel.classList.contains('collapsed') ? '展开' : '收起';
+    }
+
+    function renderLayerPanel() {
+      const body = document.getElementById('layerPanelBody');
+      if (!body) return;
+
+      let html = '';
+      if (!isOfflineMode) {
+        html += `<div class="layer-section-title">底图（单选互斥）</div>`;
+        const baseOptions = [
+          { id: 'sat', name: '高德纯卫星影像 (无文字)' },
+          { id: 'std', name: '高德标准地图 (中文)' },
+          { id: 'blank', name: '纯色空白底图 (检视路网)' }
+        ];
+        baseOptions.forEach(opt => {
+          html += `
+            <div class="layer-item">
+              <label>
+                <input type="radio" name="baseLayer" value="${opt.id}" ${activeBaseLayerId === opt.id ? 'checked' : ''}
+                       onchange="selectBaseLayer('${opt.id}')" />
+                <span>${opt.name}</span>
+              </label>
+            </div>`;
+        });
+
+        customLayers.filter(c => c.type === 'base').forEach(c => {
+          html += `
+            <div class="layer-item">
+              <label title="${escapeHtml(c.url)}">
+                <input type="radio" name="baseLayer" value="${c.id}" ${activeBaseLayerId === c.id ? 'checked' : ''}
+                       onchange="selectBaseLayer('${c.id}')" />
+                <span>${escapeHtml(c.name)}</span>
+              </label>
+              <button class="btn-sm btn-danger" onclick="deleteCustomLayer('${c.id}')">删</button>
+            </div>`;
+        });
+
+        html += `<div class="layer-divider"></div>`;
+        html += `<div class="layer-section-title">独立叠加层（自由勾选）</div>`;
+        html += `
+          <div class="layer-item">
+            <label>
+              <input type="checkbox" ${showAmapRoadOverlay ? 'checked' : ''}
+                     onchange="toggleAmapRoadOverlay(this.checked)" />
+              <span>高德路网与文字注记</span>
+            </label>
+          </div>
+          <div class="opacity-row">
+            <span>透明度</span>
+            <input type="range" min="0" max="100" value="${Math.round(amapRoadOpacity * 100)}"
+                   oninput="changeAmapRoadOpacity(this.value)" />
+            <span id="amapOpacityVal">${Math.round(amapRoadOpacity * 100)}%</span>
+          </div>`;
+
+        customLayers.filter(c => c.type === 'overlay').forEach(c => {
+          const pct = Math.round((c.opacity ?? 0.85) * 100);
+          html += `
+            <div class="layer-item">
+              <label title="${escapeHtml(c.url)}">
+                <input type="checkbox" ${c.enabled ? 'checked' : ''}
+                       onchange="toggleCustomOverlay('${c.id}', this.checked)" />
+                <span>${escapeHtml(c.name)}</span>
+              </label>
+              <button class="btn-sm btn-danger" onclick="deleteCustomLayer('${c.id}')">删</button>
+            </div>
+            <div class="opacity-row">
+              <span>透明度</span>
+              <input type="range" min="0" max="100" value="${pct}"
+                     oninput="changeCustomOverlayOpacity('${c.id}', this.value)" />
+              <span>${pct}%</span>
+            </div>`;
+        });
+      } else {
+        html += `<div class="layer-section-title">当前底图：本地图片离线模式</div>`;
+      }
+
+      html += `<div class="layer-divider"></div>`;
+      html += `<div class="layer-section-title">绘制要素显隐</div>`;
+      html += `
+        <div class="layer-item">
+          <label>
+            <input type="checkbox" ${showJunctions ? 'checked' : ''}
+                   onchange="toggleShowJunctions(this.checked)" />
+            <span>显示路口小圆点</span>
+          </label>
+        </div>
+        <div class="layer-item">
+          <label>
+            <input type="checkbox" ${showDistances ? 'checked' : ''}
+                   onchange="toggleShowDistances(this.checked)" />
+            <span>显示道路距离标签</span>
+          </label>
+        </div>`;
+
+      if (!isOfflineMode) {
+        html += `<div class="layer-divider"></div>`;
+        html += `<button class="btn-sm" style="width:100%;" onclick="openCustomLayerModal()">+ 添加自定义瓦片图层</button>`;
+      }
+
+      body.innerHTML = html;
+    }
+
+    function selectBaseLayer(id) {
+      activeBaseLayerId = id;
+      applyTileLayerVisibility();
+      saveToStorage(false);
+    }
+
+    function toggleAmapRoadOverlay(checked) {
+      showAmapRoadOverlay = checked;
+      applyTileLayerVisibility();
+      saveToStorage(false);
+    }
+
+    function changeAmapRoadOpacity(val) {
+      amapRoadOpacity = Math.max(0, Math.min(1, Number(val) / 100));
+      const label = document.getElementById('amapOpacityVal');
+      if (label) label.textContent = `${Math.round(amapRoadOpacity * 100)}%`;
+      const ov = tileLayerInstances.get('amap_road_overlay');
+      if (ov) ov.setOpacity(amapRoadOpacity);
+      saveToStorage(false);
+    }
+
+    function toggleShowJunctions(checked) {
+      showJunctions = checked;
+      renderAll();
+      saveToStorage(false);
+    }
+
+    function toggleShowDistances(checked) {
+      showDistances = checked;
+      renderAll();
+      saveToStorage(false);
+    }
+
+    function openCustomLayerModal() {
+      document.getElementById('clNameInput').value = '';
+      document.getElementById('clUrlInput').value = '';
+      document.getElementById('clTypeSelect').value = 'overlay';
+      document.getElementById('clMaxNativeInput').value = '18';
+      openModal('customLayerModal');
+    }
+
+    function saveCustomLayerModal() {
+      const name = document.getElementById('clNameInput').value.trim();
+      const url = document.getElementById('clUrlInput').value.trim();
+      const type = document.getElementById('clTypeSelect').value;
+      const maxNativeZoom = Math.max(1, Math.min(21, parseInt(document.getElementById('clMaxNativeInput').value, 10) || 18));
+
+      if (!name || !url) {
+        alert('请填写图层名称与瓦片 URL 模板！');
+        return;
+      }
+      if (!url.includes('{x}') || !url.includes('{y}') || !url.includes('{z}')) {
+        alert('瓦片 URL 模板必须包含 {x}、{y}、{z} 占位符！');
+        return;
+      }
+
+      const id = 'custom_' + Date.now();
+      customLayers.push({
+        id,
+        name,
+        url,
+        type,
+        maxNativeZoom,
+        enabled: true,
+        opacity: 0.85
+      });
+      if (type === 'base') {
+        activeBaseLayerId = id;
+      }
+
+      saveCustomLayersToStorage();
+      buildTileLayers();
+      applyTileLayerVisibility();
+      renderLayerPanel();
+      closeModal('customLayerModal');
+    }
+
+    function toggleCustomOverlay(id, checked) {
+      const cl = customLayers.find(c => c.id === id);
+      if (!cl) return;
+      cl.enabled = checked;
+      saveCustomLayersToStorage();
+      applyTileLayerVisibility();
+    }
+
+    function changeCustomOverlayOpacity(id, val) {
+      const cl = customLayers.find(c => c.id === id);
+      if (!cl) return;
+      cl.opacity = Math.max(0, Math.min(1, Number(val) / 100));
+      const ov = tileLayerInstances.get(id);
+      if (ov) ov.setOpacity(cl.opacity);
+      saveCustomLayersToStorage();
+      renderLayerPanel();
+    }
+
+    function deleteCustomLayer(id) {
+      customLayers = customLayers.filter(c => c.id !== id);
+      if (activeBaseLayerId === id) activeBaseLayerId = 'std';
+      saveCustomLayersToStorage();
+      buildTileLayers();
+      applyTileLayerVisibility();
+      renderLayerPanel();
+    }
+
+    function saveCustomLayersToStorage() {
+      try {
+        localStorage.setItem(CUSTOM_LAYERS_KEY, JSON.stringify(customLayers));
+      } catch (e) {}
+    }
+
+    function loadCustomLayersFromStorage() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_LAYERS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) customLayers = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function resetCampusView() {
+      if (!isOfflineMode && map) {
+        map.setView(CAMPUS_CENTER, DEFAULT_ZOOM);
+      }
+    }
+
+    function handleLocalImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          switchToOfflineImageMode(e.target.result, img.naturalWidth, img.naturalHeight);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function switchToOfflineImageMode(imgSrc, w, h) {
+      if (spots.length > 0 || roadSegments.length > 0) {
+        if (!confirm('切换到本地图片模式将清空当前地图上的标点，是否继续？')) return;
+      }
+      cancelRoadDrawing(false);
+      clearMemoryData();
+      if (map) map.remove();
+
+      isOfflineMode = true;
+      localImageMeta = { src: imgSrc, w, h };
+      document.getElementById('offlineControlRow').style.display = 'grid';
+
+      map = L.map('map', {
+        crs: L.CRS.Simple,
+        minZoom: -3,
+        maxZoom: 4
+      });
+
+      const bounds = [[0, 0], [h, w]];
+      localImageOverlay = L.imageOverlay(imgSrc, bounds).addTo(map);
+      map.fitBounds(bounds);
+
+      initMapLayerGroups();
+      bindMapEvents();
+      renderLayerPanel();
+      resetHistoryAndSave();
+      renderAll();
+      setStatus(`已进入本地图片离线模式（${w}x${h}）。建议先点击「标定图片比例尺」校准米数。`);
+    }
+
+    function switchToOnlineMode() {
+      if (spots.length > 0 || roadSegments.length > 0) {
+        if (!confirm('切回在线地图将清空当前离线标点，是否继续？')) return;
+      }
+      cancelRoadDrawing(false);
+      clearMemoryData();
+      initOnlineMap();
+      resetHistoryAndSave();
+      renderAll();
+      setStatus('已切回高德在线底图模式（湛江科技学院新湖校区）。');
+    }
+
+    // ========================================================================
+    // 节点查询、像素吸附与线段拆岔口辅助函数
+    // ========================================================================
+    function getNodeLatLng(nodeRef) {
+      if (!nodeRef) return null;
+      if (nodeRef.type === 'spot') {
+        const s = spots[Number(nodeRef.id)];
+        return s ? { lat: s.lat, lng: s.lng } : null;
+      }
+      const j = junctions.find(item => String(item.id) === String(nodeRef.id));
+      return j ? { lat: j.lat, lng: j.lng } : null;
+    }
+
+    function getNodeDisplayName(nodeRef) {
+      if (!nodeRef) return '?';
+      if (nodeRef.type === 'spot') {
+        const s = spots[Number(nodeRef.id)];
+        return s ? `[${s.id}]${s.name}` : `[景点${nodeRef.id}]`;
+      }
+      return `路口#${nodeRef.id}`;
+    }
+
+    function isSameNode(a, b) {
+      return Boolean(a && b && a.type === b.type && String(a.id) === String(b.id));
+    }
+
+    // 获取与指定路口相连的所有路段（统一转 String() 比较，防止数字与字符串匹配失败）
+    function getConnectedRoads(junctionId) {
+      const targetIdStr = String(junctionId);
+      const connected = [];
+      roadSegments.forEach((seg, idx) => {
+        const matchFrom = seg.from && seg.from.type === 'junction' && String(seg.from.id) === targetIdStr;
+        const matchTo = seg.to && seg.to.type === 'junction' && String(seg.to.id) === targetIdStr;
+        if (matchFrom || matchTo) {
+          connected.push({ seg, idx });
+        }
+      });
+      return connected;
+    }
+
+    function createJunction(lat, lng) {
+      const nextId = junctions.length > 0 ? Math.max(...junctions.map(j => j.id)) + 1 : 1;
+      junctions.push({ id: nextId, lat, lng });
+      return { type: 'junction', id: nextId };
+    }
+
+    function findNearestSnapNode(latlng) {
+      if (!map || !latlng) return null;
+      const cursorPt = map.latLngToContainerPoint(latlng);
+      let bestNode = null;
+      let bestDist = SNAP_PX;
+
+      spots.forEach(s => {
+        const pt = map.latLngToContainerPoint([s.lat, s.lng]);
+        const d = cursorPt.distanceTo(pt);
+        if (d <= bestDist) {
+          bestDist = d;
+          bestNode = { type: 'spot', id: s.id, lat: s.lat, lng: s.lng };
+        }
+      });
+
+      junctions.forEach(j => {
+        const pt = map.latLngToContainerPoint([j.lat, j.lng]);
+        const d = cursorPt.distanceTo(pt);
+        if (d <= bestDist) {
+          bestDist = d;
+          bestNode = { type: 'junction', id: j.id, lat: j.lat, lng: j.lng };
+        }
+      });
+
+      return bestNode;
+    }
+
+    function findNearestRoadHit(latlng) {
+      if (!map || !latlng) return null;
+      const clickPt = map.latLngToContainerPoint(latlng);
+      let bestHit = null;
+      let bestPxDist = 12;
+
+      roadSegments.forEach((seg, segIdx) => {
+        const pFrom = getNodeLatLng(seg.from);
+        const pTo = getNodeLatLng(seg.to);
+        if (!pFrom || !pTo) return;
+        const fullPts = [pFrom, ...(seg.points || []), pTo];
+
+        // 1. 优先检查是否直接点中了某个中间曲折拐点（8px 内），若是则直接将该拐点升级为路口
+        for (let w = 0; w < (seg.points || []).length; w++) {
+          const wp = seg.points[w];
+          const wPt = map.latLngToContainerPoint([wp.lat, wp.lng]);
+          const wd = clickPt.distanceTo(wPt);
+          if (wd <= 8 && wd < bestPxDist) {
+            bestPxDist = wd;
+            bestHit = { segIdx, waypointIdx: w, subSegIdx: w, lat: wp.lat, lng: wp.lng };
+          }
+        }
+
+        // 2. 检查线段投影
+        for (let i = 0; i < fullPts.length - 1; i++) {
+          const aPt = map.latLngToContainerPoint([fullPts[i].lat, fullPts[i].lng]);
+          const bPt = map.latLngToContainerPoint([fullPts[i + 1].lat, fullPts[i + 1].lng]);
+          const dx = bPt.x - aPt.x;
+          const dy = bPt.y - aPt.y;
+          const lenSq = dx * dx + dy * dy;
+          if (lenSq < 1e-6) continue;
+          let t = ((clickPt.x - aPt.x) * dx + (clickPt.y - aPt.y) * dy) / lenSq;
+          t = Math.max(0.03, Math.min(0.97, t));
+          const projPt = L.point(aPt.x + t * dx, aPt.y + t * dy);
+          const dist = clickPt.distanceTo(projPt);
+          if (dist <= bestPxDist) {
+            bestPxDist = dist;
+            const projLatLng = map.containerPointToLatLng(projPt);
+            bestHit = { segIdx, waypointIdx: -1, subSegIdx: i, lat: projLatLng.lat, lng: projLatLng.lng };
+          }
+        }
+      });
+
+      return bestHit;
+    }
+
+    function splitRoadSegmentAt(hit) {
+      const seg = roadSegments[hit.segIdx];
+      if (!seg) return null;
+      const newJuncRef = createJunction(hit.lat, hit.lng);
+
+      let pts1, pts2;
+      if (hit.waypointIdx >= 0) {
+        // 直接将原曲折拐点升级为路口节点，不保留重复点
+        pts1 = (seg.points || []).slice(0, hit.waypointIdx).map(p => ({ lat: p.lat, lng: p.lng }));
+        pts2 = (seg.points || []).slice(hit.waypointIdx + 1).map(p => ({ lat: p.lat, lng: p.lng }));
+      } else {
+        pts1 = (seg.points || []).slice(0, hit.subSegIdx).map(p => ({ lat: p.lat, lng: p.lng }));
+        pts2 = (seg.points || []).slice(hit.subSegIdx).map(p => ({ lat: p.lat, lng: p.lng }));
+      }
+
+      const seg1 = {
+        from: seg.from,
+        to: newJuncRef,
+        points: pts1,
+        distance: calcSegmentPolylineDistance(seg.from, newJuncRef, pts1)
+      };
+      const seg2 = {
+        from: newJuncRef,
+        to: seg.to,
+        points: pts2,
+        distance: calcSegmentPolylineDistance(newJuncRef, seg.to, pts2)
+      };
+
+      roadSegments.splice(hit.segIdx, 1, seg1, seg2);
+      return newJuncRef;
+    }
+
+    // ========================================================================
+    // 地图事件与绘路状态机
+    // ========================================================================
+    function bindMapEvents() {
+      map.on('click', function (e) {
+        if (currentMode === 'addSpot') {
+          pendingLatLng = e.latlng;
+          editingSpotId = null;
+          document.getElementById('spotModalTitle').textContent = '添加校园景点';
+          document.getElementById('vNameInput').value = '';
+          document.getElementById('vDescInput').value = '';
+          openModal('spotModal');
+          setTimeout(() => document.getElementById('vNameInput').focus(), 50);
+        } else if (currentMode === 'drawRoad') {
+          handleDrawRoadMapClick(e.latlng);
+        } else if (currentMode === 'calibrate' && isOfflineMode) {
+          handleCalibrationClick(e.latlng);
+        } else if (currentMode === 'browse') {
+          if (selectedRoadIndex !== null || selectedJunctionId !== null) {
+            selectedRoadIndex = null;
+            selectedJunctionId = null;
+            renderAll();
+          }
+        }
+      });
+
+      map.on('dblclick', function (e) {
+        if (currentMode === 'drawRoad' && drawingActive) {
+          L.DomEvent.stopPropagation(e);
+          dedupeTrailingDrawingPoints();
+          finishCurrentRoadSegment();
+        }
+      });
+
+      map.on('mousemove', function (e) {
+        lastCursorLatLng = e.latlng;
+        if (currentMode === 'drawRoad') {
+          currentSnapNode = findNearestSnapNode(e.latlng);
+          renderTempDraw();
+        } else if (currentSnapNode !== null) {
+          currentSnapNode = null;
+          renderTempDraw();
+        }
+      });
+
+      map.on('contextmenu', function (e) {
+        if (currentMode === 'drawRoad' && drawingActive) {
+          L.DomEvent.preventDefault(e);
+          cancelRoadDrawing(true);
+        }
+      });
+
+      map.on('moveend zoomend', function () {
+        saveToStorage(false);
+      });
+    }
+
+    function handleDrawRoadMapClick(latlng) {
+      const snap = findNearestSnapNode(latlng);
+      if (snap) {
+        handleDrawRoadNodeClick({ type: snap.type, id: snap.id });
+        return;
+      }
+
+      const roadHit = findNearestRoadHit(latlng);
+      if (roadHit) {
+        const juncRef = splitRoadSegmentAt(roadHit);
+        if (juncRef) {
+          renderAll();
+          handleDrawRoadNodeClick(juncRef);
+        }
+        return;
+      }
+
+      if (!drawingActive) {
+        const juncRef = createJunction(latlng.lat, latlng.lng);
+        drawingActive = true;
+        drawingStartNode = juncRef;
+        drawingPoints = [];
+        renderAll();
+        updateTopGuide();
+      } else {
+        drawingPoints.push({ lat: latlng.lat, lng: latlng.lng });
+        renderTempDraw();
+      }
+    }
+
+    function handleDrawRoadNodeClick(nodeRef) {
+      if (!drawingActive) {
+        drawingActive = true;
+        drawingStartNode = nodeRef;
+        drawingPoints = [];
+        renderTempDraw();
+        updateTopGuide();
+      } else {
+        if (isSameNode(drawingStartNode, nodeRef) && drawingPoints.length === 0) {
+          cancelRoadDrawing(true);
+          return;
+        }
+        commitRoadSegment(drawingStartNode, nodeRef, drawingPoints);
+      }
+    }
+
+    function dedupeTrailingDrawingPoints() {
+      if (!map || drawingPoints.length === 0) return;
+      // 去除相邻距离小于 1.5px 的重复点（防止双击结束时多出重合拐点）
+      const cleaned = [];
+      for (let i = 0; i < drawingPoints.length; i++) {
+        const cur = drawingPoints[i];
+        if (cleaned.length > 0) {
+          const prev = cleaned[cleaned.length - 1];
+          const p1 = map.latLngToContainerPoint([cur.lat, cur.lng]);
+          const p2 = map.latLngToContainerPoint([prev.lat, prev.lng]);
+          if (p1.distanceTo(p2) < 1.5) continue;
+        }
+        cleaned.push(cur);
+      }
+      drawingPoints = cleaned;
+    }
+
+    function finishCurrentRoadSegment() {
+      if (!drawingActive) return;
+      if (drawingPoints.length === 0) {
+        alert('请先在地图上点击至少一个位置，或点击目标景点/路口完成连接！');
+        return;
+      }
+      const endPt = drawingPoints.pop();
+      const endJuncRef = createJunction(endPt.lat, endPt.lng);
+      commitRoadSegment(drawingStartNode, endJuncRef, drawingPoints);
+    }
+
+    function undoDrawingPoint() {
+      if (!drawingActive) return;
+      if (drawingPoints.length > 0) {
+        drawingPoints.pop();
+        renderTempDraw();
+      } else {
+        cancelRoadDrawing(true);
+      }
+    }
+
+    function commitRoadSegment(fromNode, toNode, pts) {
+      if (isSameNode(fromNode, toNode) && pts.length === 0) return;
+      const cleanPts = pts.map(p => ({ lat: p.lat, lng: p.lng }));
+      const dist = calcSegmentPolylineDistance(fromNode, toNode, cleanPts);
+
+      roadSegments.push({
+        from: fromNode,
+        to: toNode,
+        points: cleanPts,
+        distance: dist
+      });
+
+      drawingActive = false;
+      drawingStartNode = null;
+      drawingPoints = [];
+      currentSnapNode = null;
+      renderAll();
+      pushHistory();
+      updateTopGuide();
+      setStatus(`已创建路段：<b>${escapeHtml(getNodeDisplayName(fromNode))} ↔ ${escapeHtml(getNodeDisplayName(toNode))}</b>（${dist} 米）。`);
+    }
+
+    function cancelRoadDrawing(showMsg = false) {
+      drawingActive = false;
+      drawingStartNode = null;
+      drawingPoints = [];
+      currentSnapNode = null;
+      if (tempDrawLayerGroup) tempDrawLayerGroup.clearLayers();
+      updateTopGuide();
+      if (showMsg) {
+        setStatus('已取消当前路段绘制。可重新点击任意景点、路口或空白处起笔。');
+      }
+    }
+
+    // 键盘快捷键
+    document.addEventListener('keydown', function (e) {
+      const tag = document.activeElement ? document.activeElement.tagName : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undo();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === 'y' || (e.shiftKey && e.key.toLowerCase() === 'z'))) {
+        e.preventDefault();
+        redo();
+        return;
+      }
+
+      if (currentMode === 'drawRoad' && drawingActive) {
+        if (e.key === 'Backspace') {
+          e.preventDefault();
+          undoDrawingPoint();
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          finishCurrentRoadSegment();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          cancelRoadDrawing(true);
+        }
+      } else if (currentMode === 'browse' && e.key === 'Delete' && selectedJunctionId !== null) {
+        e.preventDefault();
+        deleteJunctionSafely(selectedJunctionId);
+      }
+    });
+
+    function setMode(mode) {
+      cancelRoadDrawing(false);
+      currentMode = mode;
+      if (mode !== 'browse') {
+        selectedRoadIndex = null;
+        selectedJunctionId = null;
+      }
+
+      if (map) {
+        if (mode === 'drawRoad') map.doubleClickZoom.disable();
+        else map.doubleClickZoom.enable();
+      }
+
+      document.getElementById('modeBrowse').classList.toggle('active', mode === 'browse');
+      document.getElementById('modeAddSpot').classList.toggle('active', mode === 'addSpot');
+      document.getElementById('modeDrawRoad').classList.toggle('active', mode === 'drawRoad');
+
+      renderAll();
+      updateTopGuide();
+
+      if (mode === 'browse') {
+        setStatus('当前模式：<b>浏览/编辑</b>。拖拽景点或路口微调位置；点击路段显示拐点手柄。');
+      } else if (mode === 'addSpot') {
+        setStatus('当前模式：<b>添加景点</b>。请在地图上点击想要设置景点的位置。');
+      } else if (mode === 'drawRoad') {
+        setStatus('当前模式：<b>绘制路网</b>。可从任意景点、路口、已有路段或空白处起笔。');
+      }
+    }
+
+    function updateTopGuide() {
+      const guideBox = document.getElementById('mapTopGuide');
+      const guideText = document.getElementById('mapGuideText');
+      const drawBtns = document.getElementById('drawActionButtons');
+
+      if (currentMode === 'drawRoad') {
+        if (drawingActive) {
+          guideBox.classList.add('drawing');
+          drawBtns.classList.add('show');
+          guideText.textContent = '绘路中：左键添拐点，靠近节点自动吸附连接，点击路段中间自动开岔口，双击或点右侧按钮结束本段';
+        } else {
+          guideBox.classList.remove('drawing');
+          drawBtns.classList.remove('show');
+          guideText.textContent = '绘制路网模式：点击任意景点、路口、已有路段或空白处开始绘制新路段。';
+        }
+      } else if (currentMode === 'addSpot') {
+        guideBox.classList.remove('drawing');
+        drawBtns.classList.remove('show');
+        guideText.textContent = '添加景点模式：在校园地图上点击位置，填写景点名称与简介。';
+      } else {
+        guideBox.classList.remove('drawing');
+        drawBtns.classList.remove('show');
+        guideText.textContent = '浏览/编辑模式：可拖拽景点与路口；点击任意路段可调整弯曲拐点，双击路段可手动改距。';
+      }
+    }
+
+    function setStatus(html) {
+      document.getElementById('statusBanner').innerHTML = html;
+    }
+
+    function calcSegmentMeters(pA, pB) {
+      if (isOfflineMode) {
+        return Math.hypot(pA.lng - pB.lng, pA.lat - pB.lat) * metersPerPixel;
+      }
+      return L.latLng(pA.lat, pA.lng).distanceTo(L.latLng(pB.lat, pB.lng));
+    }
+
+    function calcSegmentPolylineDistance(fromNode, toNode, points) {
+      const pFrom = getNodeLatLng(fromNode);
+      const pTo = getNodeLatLng(toNode);
+      if (!pFrom || !pTo) return 1;
+      const fullPts = [pFrom, ...(points || []), pTo];
+      let total = 0;
+      for (let i = 0; i < fullPts.length - 1; i++) {
+        total += calcSegmentMeters(fullPts[i], fullPts[i + 1]);
+      }
+      return Math.max(1, Math.round(total));
+    }
+
+    function getPolylineMidpoint(fullPts) {
+      if (fullPts.length < 2) return fullPts[0];
+      const segLens = [];
+      let total = 0;
+      for (let i = 0; i < fullPts.length - 1; i++) {
+        const d = Math.hypot(fullPts[i + 1].lat - fullPts[i].lat, fullPts[i + 1].lng - fullPts[i].lng);
+        segLens.push(d);
+        total += d;
+      }
+      if (total < 1e-12) return fullPts[0];
+      let half = total * 0.5;
+      for (let i = 0; i < segLens.length; i++) {
+        if (half <= segLens[i] || i === segLens.length - 1) {
+          const t = segLens[i] > 1e-12 ? half / segLens[i] : 0;
+          return {
+            lat: fullPts[i].lat + (fullPts[i + 1].lat - fullPts[i].lat) * t,
+            lng: fullPts[i].lng + (fullPts[i + 1].lng - fullPts[i].lng) * t
+          };
+        }
+        half -= segLens[i];
+      }
+      return fullPts[0];
+    }
+
+    // ========================================================================
+    // 统一幂等渲染：renderTempDraw() 与 renderAll()
+    // ========================================================================
+    function renderTempDraw() {
+      if (!tempDrawLayerGroup) return;
+      tempDrawLayerGroup.clearLayers();
+
+      if (currentSnapNode) {
+        L.circleMarker([currentSnapNode.lat, currentSnapNode.lng], {
+          radius: 14,
+          color: '#22c55e',
+          weight: 3,
+          fillColor: '#22c55e',
+          fillOpacity: 0.2,
+          interactive: false
+        }).addTo(tempDrawLayerGroup);
+      }
+
+      if (!drawingActive || !drawingStartNode) return;
+      const startPos = getNodeLatLng(drawingStartNode);
+      if (!startPos) return;
+
+      const previewPts = [[startPos.lat, startPos.lng]];
+      drawingPoints.forEach(p => previewPts.push([p.lat, p.lng]));
+      if (currentSnapNode) {
+        previewPts.push([currentSnapNode.lat, currentSnapNode.lng]);
+      } else if (lastCursorLatLng) {
+        previewPts.push([lastCursorLatLng.lat, lastCursorLatLng.lng]);
+      }
+
+      L.polyline(previewPts, {
+        color: '#fde047',
+        weight: 4,
+        dashArray: '8, 6',
+        opacity: 0.92,
+        interactive: false
+      }).addTo(tempDrawLayerGroup);
+
+      drawingPoints.forEach(p => {
+        L.circleMarker([p.lat, p.lng], {
+          radius: 3.5,
+          color: '#fde047',
+          weight: 1.5,
+          opacity: 0.75,
+          fillColor: '#f59e0b',
+          fillOpacity: 0.65,
+          interactive: false
+        }).addTo(tempDrawLayerGroup);
+      });
+
+      let dist = 0;
+      for (let i = 0; i < previewPts.length - 1; i++) {
+        dist += calcSegmentMeters(
+          { lat: previewPts[i][0], lng: previewPts[i][1] },
+          { lat: previewPts[i + 1][0], lng: previewPts[i + 1][1] }
+        );
+      }
+      setStatus(
+        `绘路中：起点 <b>${escapeHtml(getNodeDisplayName(drawingStartNode))}</b> · 拐点 <b>${drawingPoints.length}</b> 个 · 累计约 <b>${Math.round(dist)} 米</b>`
+      );
+    }
+
+    function renderAll() {
+      if (!map) return;
+      roadLayerGroup.clearLayers();
+      junctionLayerGroup.clearLayers();
+      spotLayerGroup.clearLayers();
+      handleLayerGroup.clearLayers();
+      tempDrawLayerGroup.clearLayers();
+
+      const healthData = isHealthCheckMode ? mergeRoadNetworkForExport() : null;
+
+      // 1. 绘制道路与距离标签 -> roadLayerGroup & handleLayerGroup
+      roadSegments.forEach((seg, idx) => {
+        const pFrom = getNodeLatLng(seg.from);
+        const pTo = getNodeLatLng(seg.to);
+        if (!pFrom || !pTo) return;
+        const isSelected = (idx === selectedRoadIndex && currentMode === 'browse');
+        const fullPts = [pFrom, ...(seg.points || []), pTo];
+
+        let lineColor = isSelected ? '#f59e0b' : '#38bdf8';
+        let lineWeight = isSelected ? 6 : 4;
+        let lineDash = null;
+        let lineOpacity = isSelected ? 0.95 : 0.85;
+
+        if (isHealthCheckMode && healthData && !isSelected) {
+          if (healthData.typeASet.has(idx)) {
+            lineColor = '#ef4444'; // A 类：红色粗虚线（断头/未接通景点）
+            lineWeight = 6;
+            lineDash = '10, 6';
+            lineOpacity = 0.95;
+          } else if (healthData.typeBSet.has(idx)) {
+            lineColor = '#f59e0b'; // B 类：橙色细虚线（环路冗余支路）
+            lineWeight = 3.5;
+            lineDash = '5, 5';
+            lineOpacity = 0.85;
+          } else {
+            lineColor = '#22c55e'; // 已导出有效路网：绿色实线
+            lineWeight = 5;
+            lineDash = null;
+            lineOpacity = 0.9;
+          }
+        }
+
+        const line = L.polyline(fullPts.map(p => [p.lat, p.lng]), {
+          color: lineColor,
+          weight: lineWeight,
+          dashArray: lineDash,
+          opacity: lineOpacity
+        }).addTo(roadLayerGroup);
+
+        let midMarker = null;
+        if (showDistances) {
+          const mid = getPolylineMidpoint(fullPts);
+          midMarker = L.circleMarker([mid.lat, mid.lng], {
+            radius: 1, opacity: 0, fillOpacity: 0, interactive: false
+          }).addTo(roadLayerGroup);
+          midMarker.bindTooltip(`${seg.distance}m`, {
+            permanent: true,
+            direction: 'center',
+            className: 'edge-tooltip'
+          });
+        }
+
+        line.on('click', (ev) => {
+          L.DomEvent.stopPropagation(ev);
+          if (currentMode === 'drawRoad') {
+            handleDrawRoadMapClick(ev.latlng);
+            return;
+          }
+          if (currentMode !== 'browse') return;
+          if (selectedRoadIndex === idx) {
+            insertWaypointOnRoad(idx, ev.latlng);
+          } else {
+            selectRoad(idx);
+          }
+        });
+
+        line.on('dblclick', (ev) => {
+          L.DomEvent.stopPropagation(ev);
+          if (currentMode === 'browse') editRoadDistance(idx);
+        });
+
+        if (isSelected) {
+          // 1. 已有曲折拐点拖拽手柄
+          if (seg.points && seg.points.length > 0) {
+            seg.points.forEach((pt, ptIdx) => {
+              const handleIcon = L.divIcon({
+                className: 'waypoint-handle',
+                iconSize: [13, 13],
+                iconAnchor: [6.5, 6.5]
+              });
+              const handle = L.marker([pt.lat, pt.lng], {
+                icon: handleIcon,
+                draggable: true
+              }).addTo(handleLayerGroup);
+
+              handle.on('click', (ev) => L.DomEvent.stopPropagation(ev));
+              handle.on('drag', (ev) => {
+                const p = ev.target.getLatLng();
+                seg.points[ptIdx] = { lat: p.lat, lng: p.lng };
+                const updatedPts = [pFrom, ...seg.points, pTo];
+                line.setLatLngs(updatedPts.map(q => [q.lat, q.lng]));
+                seg.distance = calcSegmentPolylineDistance(seg.from, seg.to, seg.points);
+                if (midMarker) {
+                  const newMid = getPolylineMidpoint(updatedPts);
+                  midMarker.setLatLng([newMid.lat, newMid.lng]);
+                  midMarker.setTooltipContent(`${seg.distance}m`);
+                }
+              });
+              handle.on('dragend', () => {
+                renderAll();
+                pushHistory();
+              });
+              handle.on('contextmenu', (ev) => {
+                L.DomEvent.stopPropagation(ev);
+                L.DomEvent.preventDefault(ev);
+                seg.points.splice(ptIdx, 1);
+                seg.distance = calcSegmentPolylineDistance(seg.from, seg.to, seg.points);
+                renderAll();
+                pushHistory();
+              });
+            });
+          }
+
+          // 2. 线段中点虚拟手柄（拖出即可插入新曲折拐点）
+          for (let sub = 0; sub < fullPts.length - 1; sub++) {
+            const mLat = (fullPts[sub].lat + fullPts[sub + 1].lat) * 0.5;
+            const mLng = (fullPts[sub].lng + fullPts[sub + 1].lng) * 0.5;
+            const midIcon = L.divIcon({
+              className: 'midpoint-handle',
+              iconSize: [10, 10],
+              iconAnchor: [5, 5]
+            });
+            const mHandle = L.marker([mLat, mLng], {
+              icon: midIcon,
+              draggable: true,
+              title: '拖动此处可拉出新的弯道拐点'
+            }).addTo(handleLayerGroup);
+
+            let insertedIdx = -1;
+            mHandle.on('click', (ev) => L.DomEvent.stopPropagation(ev));
+            mHandle.on('dragstart', (ev) => {
+              const p = ev.target.getLatLng();
+              insertedIdx = sub;
+              seg.points.splice(insertedIdx, 0, { lat: p.lat, lng: p.lng });
+            });
+            mHandle.on('drag', (ev) => {
+              if (insertedIdx < 0) return;
+              const p = ev.target.getLatLng();
+              seg.points[insertedIdx] = { lat: p.lat, lng: p.lng };
+              const updatedPts = [pFrom, ...seg.points, pTo];
+              line.setLatLngs(updatedPts.map(q => [q.lat, q.lng]));
+              seg.distance = calcSegmentPolylineDistance(seg.from, seg.to, seg.points);
+              if (midMarker) {
+                const newMid = getPolylineMidpoint(updatedPts);
+                midMarker.setLatLng([newMid.lat, newMid.lng]);
+                midMarker.setTooltipContent(`${seg.distance}m`);
+              }
+            });
+            mHandle.on('dragend', () => {
+              renderAll();
+              pushHistory();
+            });
+          }
+        }
+      });
+
+      // 2. 绘制路口节点 -> junctionLayerGroup
+      if (showJunctions) {
+        junctions.forEach(j => {
+          const isJuncSelected = (currentMode === 'browse' && selectedJunctionId === j.id);
+          const jIcon = L.divIcon({
+            className: isJuncSelected ? 'junction-icon selected' : 'junction-icon',
+            iconSize: isJuncSelected ? [15, 15] : [12, 12],
+            iconAnchor: isJuncSelected ? [7.5, 7.5] : [6, 6]
+          });
+          const marker = L.marker([j.lat, j.lng], {
+            icon: jIcon,
+            draggable: (currentMode === 'browse'),
+            title: `路口 #${j.id}（左键选中按 Delete 或右键安全删除/合并）`
+          }).addTo(junctionLayerGroup);
+
+          marker.on('click', (ev) => {
+            L.DomEvent.stopPropagation(ev);
+            if (currentMode === 'drawRoad') {
+              handleDrawRoadNodeClick({ type: 'junction', id: j.id });
+            } else if (currentMode === 'browse') {
+              selectedJunctionId = j.id;
+              selectedRoadIndex = null;
+              renderAll();
+              setStatus(`已选中 <b>路口 #${j.id}</b>：按 <code>Delete</code> 键或右键可安全删除/合并。`);
+            } else {
+              focusNode('junction', j.id);
+            }
+          });
+          marker.on('dblclick', (ev) => {
+            L.DomEvent.stopPropagation(ev);
+            if (currentMode === 'drawRoad' && drawingActive) {
+              handleDrawRoadNodeClick({ type: 'junction', id: j.id });
+            }
+          });
+          marker.on('contextmenu', (ev) => {
+            L.DomEvent.stopPropagation(ev);
+            L.DomEvent.preventDefault(ev);
+            if (currentMode === 'browse') deleteJunctionSafely(j.id);
+          });
+          marker.on('dragend', (ev) => {
+            const pos = ev.target.getLatLng();
+            j.lat = pos.lat;
+            j.lng = pos.lng;
+            if (!tryAutoSnapAndMergeJunction(j.id, pos)) {
+              recalcConnectedRoads({ type: 'junction', id: j.id });
+              renderAll();
+              pushHistory();
+            }
+          });
+        });
+      }
+
+      // 3. 绘制景点节点 -> spotLayerGroup
+      spots.forEach(s => {
+        const sIcon = L.divIcon({
+          className: 'spot-icon',
+          html: `${s.id}`,
+          iconSize: [22, 22],
+          iconAnchor: [11, 11]
+        });
+        const marker = L.marker([s.lat, s.lng], {
+          icon: sIcon,
+          draggable: (currentMode === 'browse'),
+          title: `[${s.id}] ${s.name}`
+        }).addTo(spotLayerGroup);
+
+        marker.bindTooltip(`[${s.id}] ${escapeHtml(s.name)}`, {
+          permanent: true,
+          direction: 'top',
+          offset: [0, -12],
+          className: 'vertex-tooltip'
+        });
+
+        marker.on('click', (ev) => {
+          L.DomEvent.stopPropagation(ev);
+          if (currentMode === 'drawRoad') {
+            handleDrawRoadNodeClick({ type: 'spot', id: s.id });
+          } else {
+            focusNode('spot', s.id);
+          }
+        });
+        marker.on('dblclick', (ev) => {
+          L.DomEvent.stopPropagation(ev);
+          if (currentMode === 'drawRoad' && drawingActive) {
+            handleDrawRoadNodeClick({ type: 'spot', id: s.id });
+          }
+        });
+        marker.on('dragend', (ev) => {
+          const pos = ev.target.getLatLng();
+          s.lat = pos.lat;
+          s.lng = pos.lng;
+          recalcConnectedRoads({ type: 'spot', id: s.id });
+          renderAll();
+          pushHistory();
+        });
+      });
+
+      // 4. 绘路临时图层 + 左侧列表
+      renderTempDraw();
+      renderSidebar();
+    }
+
+    // ========================================================================
+    // 比例尺标定
+    // ========================================================================
+    function startCalibration() {
+      if (!isOfflineMode) return;
+      clearCalibrationGraphics();
+      calibPoints = [];
+      currentMode = 'calibrate';
+      document.getElementById('modeBrowse').classList.remove('active');
+      document.getElementById('modeAddSpot').classList.remove('active');
+      document.getElementById('modeDrawRoad').classList.remove('active');
+      setStatus('比例尺标定：请在图片上依次点击 <b>2 个已知实际距离的点</b>。');
+    }
+
+    function handleCalibrationClick(latlng) {
+      calibPoints.push(latlng);
+      const m = L.circleMarker(latlng, { radius: 6, color: '#f59e0b', fillColor: '#fde047', fillOpacity: 1 }).addTo(tempDrawLayerGroup);
+      calibMarkers.push(m);
+      if (calibPoints.length === 2) {
+        calibLine = L.polyline(calibPoints, { color: '#f59e0b', dashArray: '6, 4', weight: 3 }).addTo(tempDrawLayerGroup);
+        openModal('calibModal');
+      }
+    }
+
+    function confirmCalibration() {
+      const realMeters = parseFloat(document.getElementById('calibDistInput').value);
+      if (!realMeters || realMeters <= 0) {
+        alert('请输入有效的正数距离！');
+        return;
+      }
+      const p1 = calibPoints[0], p2 = calibPoints[1];
+      const pixelDist = Math.hypot(p1.lng - p2.lng, p1.lat - p2.lat);
+      if (pixelDist < 1e-3) {
+        alert('两点距离过近，请重新标定！');
+        cancelCalibration();
+        return;
+      }
+      metersPerPixel = realMeters / pixelDist;
+      roadSegments.forEach(seg => {
+        seg.distance = calcSegmentPolylineDistance(seg.from, seg.to, seg.points);
+      });
+      closeModal('calibModal');
+      clearCalibrationGraphics();
+      setMode('browse');
+      pushHistory();
+      setStatus(`比例尺标定完成：1 像素 ≈ <b>${metersPerPixel.toFixed(3)} 米</b>。`);
+    }
+
+    function cancelCalibration() {
+      closeModal('calibModal');
+      clearCalibrationGraphics();
+      setMode('browse');
+    }
+
+    function clearCalibrationGraphics() {
+      if (tempDrawLayerGroup) tempDrawLayerGroup.clearLayers();
+      calibMarkers = [];
+      calibLine = null;
+      calibPoints = [];
+    }
+
+    // ========================================================================
+    // 景点、路口与路段增删改
+    // ========================================================================
+    function saveSpotModal() {
+      const name = document.getElementById('vNameInput').value.trim();
+      const desc = document.getElementById('vDescInput').value.trim() || '暂无详细介绍';
+      if (!name) {
+        alert('景点名称不能为空！');
+        return;
+      }
+
+      if (editingSpotId !== null) {
+        spots[editingSpotId].name = name;
+        spots[editingSpotId].desc = desc;
+      } else if (pendingLatLng) {
+        spots.push({
+          id: spots.length,
+          name,
+          desc,
+          lat: pendingLatLng.lat,
+          lng: pendingLatLng.lng
+        });
+      }
+
+      renderAll();
+      pushHistory();
+      closeModal('spotModal');
+    }
+
+    function editSpot(id) {
+      const s = spots[id];
+      if (!s) return;
+      editingSpotId = id;
+      pendingLatLng = null;
+      document.getElementById('spotModalTitle').textContent = `编辑景点 [${id}]`;
+      document.getElementById('vNameInput').value = s.name;
+      document.getElementById('vDescInput').value = s.desc;
+      openModal('spotModal');
+    }
+
+    function deleteSpot(id) {
+      if (!confirm(`确定删除景点 [${id}] ${spots[id].name} 及其直接相连的路段吗？`)) return;
+      roadSegments = roadSegments
+        .filter(seg => !(seg.from.type === 'spot' && seg.from.id === id) && !(seg.to.type === 'spot' && seg.to.id === id))
+        .map(seg => ({
+          from: { type: seg.from.type, id: (seg.from.type === 'spot' && seg.from.id > id) ? seg.from.id - 1 : seg.from.id },
+          to: { type: seg.to.type, id: (seg.to.type === 'spot' && seg.to.id > id) ? seg.to.id - 1 : seg.to.id },
+          points: seg.points || [],
+          distance: seg.distance
+        }));
+
+      spots.splice(id, 1);
+      spots.forEach((s, idx) => { s.id = idx; });
+      if (drawingStartNode && drawingStartNode.type === 'spot' && drawingStartNode.id === id) {
+        cancelRoadDrawing(false);
+      }
+      selectedRoadIndex = null;
+
+      renderAll();
+      pushHistory();
+    }
+
+    // 统一安全删除路口节点（严禁连带删除任何已绘制道路）
+    function deleteJunctionSafely(junctionId) {
+      if (map) map.closePopup();
+      const targetIdStr = String(junctionId);
+      const jObj = junctions.find(j => String(j.id) === targetIdStr);
+      if (!jObj) return;
+      const jRef = { type: 'junction', id: jObj.id };
+
+      const connected = getConnectedRoads(jObj.id);
+      console.log('[DeleteJunction]', junctionId, 'connected:', connected.length);
+
+      // 情况 5：连接 0 条路段（孤立路口） -> 直接删除
+      if (connected.length === 0) {
+        junctions = junctions.filter(j => String(j.id) !== targetIdStr);
+        if (drawingStartNode && isSameNode(drawingStartNode, jRef)) cancelRoadDrawing(false);
+        if (String(selectedJunctionId) === targetIdStr) selectedJunctionId = null;
+        renderAll();
+        pushHistory();
+        setStatus(`已删除孤立路口 #${jObj.id}。`);
+        return;
+      }
+
+      // 情况 4：连接 3 条及以上路段（T字口/十字路口） -> 拦截并提示，绝不删路
+      if (connected.length >= 3) {
+        const msg = '该路口连接了多条岔路，无法直接删除，请先删除多余支路至仅剩 2 条';
+        setStatus(`<span style="color:#fde047;">⚠️ ${msg}</span>`);
+        alert(msg);
+        return;
+      }
+
+      // 情况 3：连接 1 条路段（末端路口）
+      if (connected.length === 1) {
+        const seg = connected[0].seg;
+        if (!seg.points || seg.points.length === 0) {
+          const msg = '仅剩单段直线的端点不能删除，以免误删路线';
+          setStatus(`<span style="color:#fde047;">⚠️ ${msg}</span>`);
+          alert(msg);
+          return;
+        }
+
+        // 将靠近该路口的最后一个拐点升级为新路口坐标，缩短末端一节，不删整条路
+        let newEndPt;
+        if (isSameNode(seg.to, jRef)) {
+          newEndPt = seg.points.pop();
+        } else {
+          newEndPt = seg.points.shift();
+        }
+        jObj.lat = newEndPt.lat;
+        jObj.lng = newEndPt.lng;
+        seg.distance = calcSegmentPolylineDistance(seg.from, seg.to, seg.points);
+
+        if (String(selectedJunctionId) === targetIdStr) selectedJunctionId = null;
+        renderAll();
+        pushHistory();
+        setStatus(`已将末端路口 #${jObj.id} 退回至相邻拐点位置（保留其余路段，总长 ${seg.distance} 米）。`);
+        return;
+      }
+
+      // 情况 2：连接 2 条路段 -> 合并为一条连续路线，原路口降级为曲折拐点
+      const s1 = connected[0].seg;
+      const s2 = connected[1].seg;
+
+      // 若路段1终点不是该路口，反转路段1端点与拐点
+      let s1From, s1Pts;
+      if (isSameNode(s1.to, jRef)) {
+        s1From = s1.from;
+        s1Pts = (s1.points || []).map(p => ({ lat: p.lat, lng: p.lng }));
+      } else {
+        s1From = s1.to;
+        s1Pts = (s1.points || []).map(p => ({ lat: p.lat, lng: p.lng })).reverse();
+      }
+
+      // 若路段2起点不是该路口，反转路段2端点与拐点
+      let s2To, s2Pts;
+      if (isSameNode(s2.from, jRef)) {
+        s2To = s2.to;
+        s2Pts = (s2.points || []).map(p => ({ lat: p.lat, lng: p.lng }));
+      } else {
+        s2To = s2.from;
+        s2Pts = (s2.points || []).map(p => ({ lat: p.lat, lng: p.lng })).reverse();
+      }
+
+      // 校验两端点非空，防止字段缺失导致异常
+      if (!s1From || !s2To) {
+        console.warn('[DeleteJunction] 路段端点数据异常:', s1, s2);
+        return;
+      }
+
+      const isClosedLoop = isSameNode(s1From, s2To);
+      const mergedPts = [...s1Pts, { lat: jObj.lat, lng: jObj.lng }, ...s2Pts];
+      const mergedSeg = {
+        from: s1From,
+        to: s2To,
+        points: mergedPts,
+        distance: calcSegmentPolylineDistance(s1From, s2To, mergedPts)
+      };
+
+      const removeSet = new Set([connected[0].idx, connected[1].idx]);
+      roadSegments = roadSegments.filter((_, idx) => !removeSet.has(idx));
+      roadSegments.push(mergedSeg);
+      junctions = junctions.filter(j => String(j.id) !== targetIdStr);
+
+      if (drawingStartNode && isSameNode(drawingStartNode, jRef)) cancelRoadDrawing(false);
+      if (String(selectedJunctionId) === targetIdStr) selectedJunctionId = null;
+      selectedRoadIndex = roadSegments.length - 1;
+
+      renderAll();
+      pushHistory();
+      setStatus(
+        isClosedLoop
+          ? `已删除路口 #${jObj.id}，并将两条路段合并为闭合环路（总周长 ${mergedSeg.distance} 米）。`
+          : `已删除路口 #${jObj.id}，并将两条相连路段合并为 1 条完整路线（${mergedSeg.distance} 米）。`
+      );
+    }
+
+    function focusNode(type, id) {
+      const pos = getNodeLatLng({ type, id });
+      if (pos && map) map.panTo([pos.lat, pos.lng]);
+    }
+
+    function selectRoad(idx) {
+      if (currentMode !== 'browse') return;
+      selectedRoadIndex = idx;
+      selectedJunctionId = null;
+      renderAll();
+      const seg = roadSegments[idx];
+      if (seg) {
+        setStatus(`已选中路段 <b>${escapeHtml(getNodeDisplayName(seg.from))} ↔ ${escapeHtml(getNodeDisplayName(seg.to))}</b>：可拖拽橙色拐点、点击线段插点、右键拐点删除。`);
+      }
+    }
+
+    function insertWaypointOnRoad(idx, clickLatLng) {
+      const seg = roadSegments[idx];
+      if (!seg) return;
+      const pFrom = getNodeLatLng(seg.from);
+      const pTo = getNodeLatLng(seg.to);
+      if (!pFrom || !pTo) return;
+      const fullPts = [pFrom, ...seg.points, pTo];
+
+      let bestSub = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < fullPts.length - 1; i++) {
+        const d = pointToSegmentDist(clickLatLng, fullPts[i], fullPts[i + 1]);
+        if (d < bestDist) {
+          bestDist = d;
+          bestSub = i;
+        }
+      }
+      seg.points.splice(bestSub, 0, { lat: clickLatLng.lat, lng: clickLatLng.lng });
+      seg.distance = calcSegmentPolylineDistance(seg.from, seg.to, seg.points);
+      renderAll();
+      pushHistory();
+    }
+
+    function pointToSegmentDist(p, a, b) {
+      const dx = b.lng - a.lng;
+      const dy = b.lat - a.lat;
+      const lenSq = dx * dx + dy * dy;
+      if (lenSq < 1e-18) return Math.hypot(p.lng - a.lng, p.lat - a.lat);
+      let t = ((p.lng - a.lng) * dx + (p.lat - a.lat) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+      return Math.hypot(p.lng - (a.lng + t * dx), p.lat - (a.lat + t * dy));
+    }
+
+    function editRoadDistance(idx) {
+      const seg = roadSegments[idx];
+      if (!seg) return;
+      editingRoadIndex = idx;
+      document.getElementById('roadModalLabel').textContent =
+        `${getNodeDisplayName(seg.from)} ↔ ${getNodeDisplayName(seg.to)} 的距离（米，整型）`;
+      document.getElementById('eDistInput').value = seg.distance;
+      openModal('roadModal');
+    }
+
+    function saveRoadModal() {
+      const dist = parseInt(document.getElementById('eDistInput').value, 10);
+      if (isNaN(dist) || dist <= 0) {
+        alert('请输入大于 0 的整数距离！');
+        return;
+      }
+      if (editingRoadIndex !== null && roadSegments[editingRoadIndex]) {
+        roadSegments[editingRoadIndex].distance = dist;
+        renderAll();
+        pushHistory();
+      }
+      closeModal('roadModal');
+    }
+
+    function deleteRoadSegment(idx) {
+      roadSegments.splice(idx, 1);
+      if (selectedRoadIndex === idx) selectedRoadIndex = null;
+      else if (selectedRoadIndex !== null && selectedRoadIndex > idx) selectedRoadIndex--;
+      renderAll();
+      pushHistory();
+    }
+
+    function recalcConnectedRoads(nodeRef) {
+      roadSegments.forEach(seg => {
+        if (isSameNode(seg.from, nodeRef) || isSameNode(seg.to, nodeRef)) {
+          seg.distance = calcSegmentPolylineDistance(seg.from, seg.to, seg.points);
+        }
+      });
+    }
+
+    // 侧边栏列表渲染
+    function switchTab(tab) {
+      currentTab = tab;
+      document.getElementById('tabSpots').classList.toggle('active', tab === 'spots');
+      document.getElementById('tabRoads').classList.toggle('active', tab === 'roads');
+      document.getElementById('tabJunctions').classList.toggle('active', tab === 'junctions');
+      renderSidebar();
+    }
+
+    function renderSidebar() {
+      document.getElementById('spotCount').textContent = spots.length;
+      document.getElementById('roadCount').textContent = roadSegments.length;
+      document.getElementById('junctionCount').textContent = junctions.length;
+      const container = document.getElementById('listContainer');
+
+      if (currentTab === 'spots') {
+        if (spots.length === 0) {
+          container.innerHTML = '<div class="empty-hint">暂无景点。<br/>点击上方「+ 添加景点」在地图上打点。</div>';
+          return;
+        }
+        container.innerHTML = spots.map(s => `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="badge">${s.id}</span>${escapeHtml(s.name)}</div>
+              <div class="card-actions">
+                <button class="btn-sm" onclick="focusNode('spot', ${s.id})">定位</button>
+                <button class="btn-sm" onclick="editSpot(${s.id})">编辑</button>
+                <button class="btn-sm btn-danger" onclick="deleteSpot(${s.id})">删除</button>
+              </div>
+            </div>
+            <div class="card-desc">${escapeHtml(s.desc)}</div>
+            <div class="card-meta"><span>${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}</span></div>
+          </div>
+        `).join('');
+      } else if (currentTab === 'roads') {
+        if (roadSegments.length === 0) {
+          container.innerHTML = '<div class="empty-hint">暂无路段。<br/>点击上方「+ 绘制路网」即可自由分段描绘校园道路。</div>';
+          return;
+        }
+        container.innerHTML = roadSegments.map((seg, idx) => `
+          <div class="card ${idx === selectedRoadIndex ? 'selected' : ''}">
+            <div class="card-header">
+              <div class="card-title">${escapeHtml(getNodeDisplayName(seg.from))} ↔ ${escapeHtml(getNodeDisplayName(seg.to))}</div>
+              <div class="card-actions">
+                <button class="btn-sm" onclick="selectRoad(${idx})">调形</button>
+                <button class="btn-sm" onclick="editRoadDistance(${idx})">改距</button>
+                <button class="btn-sm btn-danger" onclick="deleteRoadSegment(${idx})">删除</button>
+              </div>
+            </div>
+            <div class="card-meta">
+              <span>长度：<b style="color:#fde047;">${seg.distance} 米</b></span>
+              <span>拐点数：<b>${(seg.points || []).length}</b></span>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        if (junctions.length === 0) {
+          container.innerHTML = '<div class="empty-hint">暂无路口节点。<br/>在「+ 绘制路网」模式下，空白处起笔或线段分岔会自动创建路口节点。</div>';
+          return;
+        }
+        container.innerHTML = junctions.map(j => `
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><span class="badge badge-junc">路口</span>#${j.id}</div>
+              <div class="card-actions">
+                <button class="btn-sm" onclick="focusNode('junction', ${j.id})">定位</button>
+                <button class="btn-sm btn-danger" onclick="deleteJunctionSafely(${j.id})">删除</button>
+              </div>
+            </div>
+            <div class="card-meta"><span>${j.lat.toFixed(5)}, ${j.lng.toFixed(5)}</span></div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // ========================================================================
+    // 深拷贝历史栈（Undo/Redo）、清空重绘、JSON 导入与 localStorage 同步
+    // ========================================================================
+    function deepCloneData() {
+      return JSON.parse(JSON.stringify({
+        spots: spots.map(s => ({ id: s.id, name: s.name, desc: s.desc, lat: s.lat, lng: s.lng })),
+        junctions: junctions.map(j => ({ id: j.id, lat: j.lat, lng: j.lng })),
+        roadSegments: roadSegments.map(seg => ({
+          from: { type: seg.from.type, id: seg.from.id },
+          to: { type: seg.to.type, id: seg.to.id },
+          distance: seg.distance,
+          points: (seg.points || []).map(p => ({ lat: p.lat, lng: p.lng }))
+        }))
+      }));
+    }
+
+    function applySnapshot(snap) {
+      const cloned = JSON.parse(JSON.stringify(snap));
+      spots = (cloned.spots || []).map((s, idx) => ({
+        id: idx, name: s.name, desc: s.desc, lat: Number(s.lat), lng: Number(s.lng)
+      }));
+      junctions = (cloned.junctions || []).map(j => ({
+        id: j.id, lat: Number(j.lat), lng: Number(j.lng)
+      }));
+      roadSegments = (cloned.roadSegments || []).map(seg => ({
+        from: { type: seg.from.type, id: seg.from.id },
+        to: { type: seg.to.type, id: seg.to.id },
+        distance: Number(seg.distance),
+        points: (seg.points || []).map(p => ({ lat: Number(p.lat), lng: Number(p.lng) }))
+      }));
+    }
+
+    function pushHistory() {
+      const snap = deepCloneData();
+      if (historyIndex < historyStack.length - 1) {
+        historyStack = historyStack.slice(0, historyIndex + 1);
+      }
+      historyStack.push(snap);
+      if (historyStack.length > MAX_HISTORY) historyStack.shift();
+      historyIndex = historyStack.length - 1;
+      updateUndoRedoButtons();
+      saveToStorage(true);
+    }
+
+    function resetHistoryAndSave() {
+      historyStack = [];
+      historyIndex = -1;
+      pushHistory();
+    }
+
+    function updateUndoRedoButtons() {
+      document.getElementById('btnUndo').disabled = (historyIndex <= 0);
+      document.getElementById('btnRedo').disabled = (historyIndex >= historyStack.length - 1);
+    }
+
+    function undo() {
+      if (historyIndex <= 0) return;
+      // 1. 强制终止未完成绘路与选中状态
+      cancelRoadDrawing(false);
+      selectedRoadIndex = null;
+      selectedJunctionId = null;
+      // 2. 更新内存数据
+      historyIndex--;
+      applySnapshot(historyStack[historyIndex]);
+      updateUndoRedoButtons();
+      // 3. 彻底刷新地图所有图层
+      renderAll();
+      // 4. 同步写入 localStorage
+      saveToStorage(true);
+      setStatus(`已撤销操作（历史记录 ${historyIndex + 1}/${historyStack.length}）。`);
+    }
+
+    function redo() {
+      if (historyIndex >= historyStack.length - 1) return;
+      // 1. 强制终止未完成绘路与选中状态
+      cancelRoadDrawing(false);
+      selectedRoadIndex = null;
+      selectedJunctionId = null;
+      // 2. 更新内存数据
+      historyIndex++;
+      applySnapshot(historyStack[historyIndex]);
+      updateUndoRedoButtons();
+      // 3. 彻底刷新地图所有图层
+      renderAll();
+      // 4. 同步写入 localStorage
+      saveToStorage(true);
+      setStatus(`已重做操作（历史记录 ${historyIndex + 1}/${historyStack.length}）。`);
+    }
+
+    function clearMemoryData() {
+      spots = [];
+      junctions = [];
+      roadSegments = [];
+      selectedRoadIndex = null;
+      selectedJunctionId = null;
+    }
+
+    function confirmClearAll() {
+      closeModal('clearConfirmModal');
+      // 1. 强制终止未完成绘路与选中状态
+      cancelRoadDrawing(false);
+      selectedRoadIndex = null;
+      // 2. 清空内存数据并压入历史栈（支持误清空后 Ctrl+Z 撤销恢复，同时更新 localStorage）
+      clearMemoryData();
+      // 3. 彻底刷新地图
+      renderAll();
+      // 4. 压入快照并同步写入 localStorage
+      pushHistory();
+      setStatus('已清空画布上全部景点、路口与路网（如需找回可按 Ctrl+Z 撤销）。');
+    }
+
+    function serializeState() {
+      const data = deepCloneData();
+      return {
+        version: 4,
+        isOfflineMode,
+        metersPerPixel,
+        ...data,
+        layerPrefs: {
+          activeBaseLayerId,
+          showAmapRoadOverlay,
+          amapRoadOpacity,
+          showJunctions,
+          showDistances
+        },
+        mapView: map ? {
+          center: [map.getCenter().lat, map.getCenter().lng],
+          zoom: map.getZoom()
+        } : null
+      };
+    }
+
+    function saveToStorage(updateBadgeTime = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeState()));
+        if (updateBadgeTime) {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const ss = String(now.getSeconds()).padStart(2, '0');
+          document.getElementById('autosaveBadge').textContent = `已自动保存 ${hh}:${mm}:${ss}`;
+        }
+      } catch (err) {
+        console.warn('localStorage 保存失败:', err);
+      }
+    }
+
+    function tryRestoreFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        if (!data || !Array.isArray(data.spots)) return false;
+
+        if (typeof data.metersPerPixel === 'number') metersPerPixel = data.metersPerPixel;
+        if (data.layerPrefs) {
+          activeBaseLayerId = data.layerPrefs.activeBaseLayerId || 'std';
+          showAmapRoadOverlay = !!data.layerPrefs.showAmapRoadOverlay;
+          amapRoadOpacity = typeof data.layerPrefs.amapRoadOpacity === 'number' ? data.layerPrefs.amapRoadOpacity : 0.85;
+          showJunctions = data.layerPrefs.showJunctions !== false;
+          showDistances = data.layerPrefs.showDistances !== false;
+        }
+        const center = (data.mapView && Array.isArray(data.mapView.center)) ? data.mapView.center : CAMPUS_CENTER;
+        const zoom = (data.mapView && typeof data.mapView.zoom === 'number') ? data.mapView.zoom : DEFAULT_ZOOM;
+
+        initOnlineMap(center, zoom);
+        applySnapshot(data);
+        renderAll();
+        resetHistoryAndSave();
+
+        if (spots.length > 0 || roadSegments.length > 0) {
+          setStatus(`已从本地缓存自动恢复工程（<b>${spots.length}</b> 个景点，<b>${roadSegments.length}</b> 条路段）。`);
+        }
+        return true;
+      } catch (err) {
+        console.warn('恢复缓存失败:', err);
+        return false;
+      }
+    }
+
+    function exportJSON() {
+      const payload = serializeState();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'xinhu_campus_roadnet.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          // 1. 终止绘路与选中状态
+          cancelRoadDrawing(false);
+          selectedRoadIndex = null;
+          clearMemoryData();
+
+          if (typeof data.metersPerPixel === 'number') metersPerPixel = data.metersPerPixel;
+          // 2. 更新内存数据
+          if (Array.isArray(data.spots)) {
+            applySnapshot(data);
+          } else if (Array.isArray(data.vertices) && Array.isArray(data.edges)) {
+            applySnapshot({
+              spots: data.vertices,
+              junctions: [],
+              roadSegments: data.edges.map(ed => ({
+                from: { type: 'spot', id: ed.u },
+                to: { type: 'spot', id: ed.v },
+                distance: ed.distance,
+                points: ed.points || []
+              }))
+            });
+          } else {
+            throw new Error('JSON 格式不正确');
+          }
+
+          // 3. 刷新地图与列表
+          renderAll();
+          // 4. 压入历史栈并写入 localStorage
+          pushHistory();
+
+          if (spots.length > 0 && map) {
+            const bounds = L.latLngBounds(spots.map(s => [s.lat, s.lng]));
+            map.fitBounds(bounds.pad(0.2));
+          }
+          setStatus(`成功导入工程：${spots.length} 个景点，${roadSegments.length} 条路段，${junctions.length} 个路口。`);
+        } catch (err) {
+          alert('导入 JSON 失败：' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // ========================================================================
+    // 多段路网自动合并导出（Dijkstra 仅经路口连通两景点）
+    // ========================================================================
+    function nodeKey(nodeRef) {
+      return `${nodeRef.type}:${nodeRef.id}`;
+    }
+
+    function mergeRoadNetworkForExport() {
+      const adj = new Map();
+      const addAdj = (k, item) => {
+        if (!adj.has(k)) adj.set(k, []);
+        adj.get(k).push(item);
+      };
+
+      roadSegments.forEach((seg, segIdx) => {
+        const kA = nodeKey(seg.from);
+        const kB = nodeKey(seg.to);
+        addAdj(kA, { toKey: kB, toNode: seg.to, segIdx, forward: true, dist: seg.distance });
+        addAdj(kB, { toKey: kA, toNode: seg.from, segIdx, forward: false, dist: seg.distance });
+      });
+
+      const mergedEdges = [];
+      const usedSegIndices = new Set();
+
+      for (let u = 0; u < spots.length; u++) {
+        const startKey = `spot:${u}`;
+        const distMap = new Map();
+        const prevMap = new Map();
+        const visited = new Set();
+        distMap.set(startKey, 0);
+
+        const queue = [{ key: startKey, dist: 0 }];
+        while (queue.length > 0) {
+          queue.sort((a, b) => a.dist - b.dist);
+          const cur = queue.shift();
+          if (visited.has(cur.key)) continue;
+          visited.add(cur.key);
+
+          if (cur.key !== startKey && cur.key.startsWith('spot:')) continue;
+
+          const neighbors = adj.get(cur.key) || [];
+          for (const nb of neighbors) {
+            if (visited.has(nb.toKey)) continue;
+            const nd = cur.dist + nb.dist;
+            if (!distMap.has(nb.toKey) || nd < distMap.get(nb.toKey)) {
+              distMap.set(nb.toKey, nd);
+              prevMap.set(nb.toKey, { prevKey: cur.key, edgeInfo: nb });
+              queue.push({ key: nb.toKey, dist: nd });
+            }
+          }
+        }
+
+        for (let v = u + 1; v < spots.length; v++) {
+          const targetKey = `spot:${v}`;
+          if (!distMap.has(targetKey)) continue;
+
+          const chain = [];
+          let curr = targetKey;
+          while (curr !== startKey) {
+            const p = prevMap.get(curr);
+            chain.push(p.edgeInfo);
+            curr = p.prevKey;
+          }
+          chain.reverse();
+
+          const mergedPoints = [];
+          chain.forEach((step, idx) => {
+            usedSegIndices.add(step.segIdx);
+            const seg = roadSegments[step.segIdx];
+            const pts = (seg.points || []).map(p => ({ lat: p.lat, lng: p.lng }));
+            if (!step.forward) pts.reverse();
+            pts.forEach(p => mergedPoints.push(p));
+
+            if (idx < chain.length - 1 && step.toNode.type === 'junction') {
+              const jPos = getNodeLatLng(step.toNode);
+              if (jPos) mergedPoints.push({ lat: jPos.lat, lng: jPos.lng });
+            }
+          });
+
+          mergedEdges.push({
+            u,
+            v,
+            distance: Math.max(1, Math.round(distMap.get(targetKey))),
+            points: mergedPoints
+          });
+        }
+      }
+
+      // 细分未导出路段：A 类（断头/未连通至少2个景点） vs B 类（环路/多路径冗余支路）
+      const typeASet = new Set();
+      const typeBSet = new Set();
+
+      // 1. 统计全路网连通分量中含有的景点数量
+      const compIdByNode = new Map();
+      const compSpotCount = new Map();
+      let compCounter = 0;
+      adj.forEach((_, startK) => {
+        if (compIdByNode.has(startK)) return;
+        const cid = compCounter++;
+        const q = [startK];
+        compIdByNode.set(startK, cid);
+        let sCount = startK.startsWith('spot:') ? 1 : 0;
+        while (q.length > 0) {
+          const cur = q.shift();
+          (adj.get(cur) || []).forEach(nb => {
+            if (!compIdByNode.has(nb.toKey)) {
+              compIdByNode.set(nb.toKey, cid);
+              if (nb.toKey.startsWith('spot:')) sCount++;
+              q.push(nb.toKey);
+            }
+          });
+        }
+        compSpotCount.set(cid, sCount);
+      });
+
+      // 2. 剥离所有度为 1 的路口叶节点（死胡同分支），被剥离的路段均属 A 类
+      const activeSegs = new Set(roadSegments.map((_, i) => i));
+      const deadEndSegs = new Set();
+      let peeled = true;
+      while (peeled) {
+        peeled = false;
+        const deg = new Map();
+        const incSeg = new Map();
+        activeSegs.forEach(idx => {
+          const seg = roadSegments[idx];
+          const kA = nodeKey(seg.from);
+          const kB = nodeKey(seg.to);
+          deg.set(kA, (deg.get(kA) || 0) + 1);
+          deg.set(kB, (deg.get(kB) || 0) + 1);
+          incSeg.set(kA, idx);
+          incSeg.set(kB, idx);
+        });
+        deg.forEach((d, k) => {
+          if (d === 1 && k.startsWith('junction:')) {
+            const idx = incSeg.get(k);
+            if (activeSegs.has(idx)) {
+              activeSegs.delete(idx);
+              deadEndSegs.add(idx);
+              peeled = true;
+            }
+          }
+        });
+      }
+
+      roadSegments.forEach((seg, idx) => {
+        if (usedSegIndices.has(idx)) return;
+        const cid = compIdByNode.get(nodeKey(seg.from));
+        const sCount = compSpotCount.get(cid) || 0;
+        if (sCount < 2 || deadEndSegs.has(idx)) {
+          typeASet.add(idx);
+        } else {
+          typeBSet.add(idx);
+        }
+      });
+
+      // 3. 检测孤立景点与全图景点连通分片
+      const spotAdj = Array.from({ length: spots.length }, () => []);
+      mergedEdges.forEach(e => {
+        spotAdj[e.u].push(e.v);
+        spotAdj[e.v].push(e.u);
+      });
+      const isolatedSpots = [];
+      for (let i = 0; i < spots.length; i++) {
+        if (spotAdj[i].length === 0) isolatedSpots.push(spots[i]);
+      }
+
+      const spotVisited = new Array(spots.length).fill(false);
+      const spotComponents = [];
+      for (let i = 0; i < spots.length; i++) {
+        if (spotVisited[i]) continue;
+        const comp = [];
+        const q = [i];
+        spotVisited[i] = true;
+        while (q.length > 0) {
+          const cur = q.shift();
+          comp.push(cur);
+          spotAdj[cur].forEach(nxt => {
+            if (!spotVisited[nxt]) {
+              spotVisited[nxt] = true;
+              q.push(nxt);
+            }
+          });
+        }
+        spotComponents.push(comp);
+      }
+
+      return {
+        mergedEdges,
+        usedSegIndices,
+        typeASet,
+        typeBSet,
+        isolatedSpots,
+        spotComponents
+      };
+    }
+
+    function toggleHealthCheckMode() {
+      isHealthCheckMode = !isHealthCheckMode;
+      const btn = document.getElementById('btnHealthCheck');
+      if (btn) btn.classList.toggle('active', isHealthCheckMode);
+      renderAll();
+      if (isHealthCheckMode) {
+        const res = mergeRoadNetworkForExport();
+        setStatus(
+          `体检模式已开启：<b style="color:#22c55e;">绿实线</b>=有效路网(${res.usedSegIndices.size}) · ` +
+          `<b style="color:#ef4444;">红粗虚线</b>=A类断头(${res.typeASet.size}) · ` +
+          `<b style="color:#f59e0b;">橙虚线</b>=B类冗余(${res.typeBSet.size})`
+        );
+      } else {
+        setStatus('已关闭路网体检高亮模式，恢复正常颜色显示。');
+      }
+    }
+
+    function enableHealthCheckFromModal() {
+      closeModal('exportCModal');
+      if (!isHealthCheckMode) toggleHealthCheckMode();
+    }
+
+    // 拖拽悬空路口靠近已有景点/路口/路段（<15px）时自动吸附合并
+    function tryAutoSnapAndMergeJunction(juncId, latlng) {
+      if (!map || !latlng) return false;
+      const targetStr = String(juncId);
+      const jObj = junctions.find(j => String(j.id) === targetStr);
+      if (!jObj) return false;
+      const jRef = { type: 'junction', id: jObj.id };
+      const dropPt = map.latLngToContainerPoint(latlng);
+      const AUTO_SNAP_PX = 15;
+
+      // 1. 优先吸附合并到其他景点或路口
+      let bestNode = null;
+      let bestDist = AUTO_SNAP_PX;
+      spots.forEach(s => {
+        const d = dropPt.distanceTo(map.latLngToContainerPoint([s.lat, s.lng]));
+        if (d < bestDist) {
+          bestDist = d;
+          bestNode = { type: 'spot', id: s.id };
+        }
+      });
+      junctions.forEach(other => {
+        if (String(other.id) === targetStr) return;
+        const d = dropPt.distanceTo(map.latLngToContainerPoint([other.lat, other.lng]));
+        if (d < bestDist) {
+          bestDist = d;
+          bestNode = { type: 'junction', id: other.id };
+        }
+      });
+
+      if (bestNode) {
+        roadSegments.forEach(seg => {
+          if (isSameNode(seg.from, jRef)) seg.from = { type: bestNode.type, id: bestNode.id };
+          if (isSameNode(seg.to, jRef)) seg.to = { type: bestNode.type, id: bestNode.id };
+        });
+        // 清理因吸附产生的零拐点自环
+        roadSegments = roadSegments.filter(seg => !(isSameNode(seg.from, seg.to) && (!seg.points || seg.points.length === 0)));
+        roadSegments.forEach(seg => {
+          if (isSameNode(seg.from, bestNode) || isSameNode(seg.to, bestNode)) {
+            seg.distance = calcSegmentPolylineDistance(seg.from, seg.to, seg.points);
+          }
+        });
+        junctions = junctions.filter(j => String(j.id) !== targetStr);
+        if (String(selectedJunctionId) === targetStr) selectedJunctionId = null;
+        renderAll();
+        pushHistory();
+        setStatus(`已将路口 #${jObj.id} 自动吸附合并至 <b>${escapeHtml(getNodeDisplayName(bestNode))}</b>！`);
+        return true;
+      }
+
+      // 2. 吸附接入到不与自己相连的已有路段中间（拆出分岔）
+      let bestHit = null;
+      let bestSegDist = AUTO_SNAP_PX;
+      roadSegments.forEach((seg, segIdx) => {
+        if (isSameNode(seg.from, jRef) || isSameNode(seg.to, jRef)) return;
+        const pFrom = getNodeLatLng(seg.from);
+        const pTo = getNodeLatLng(seg.to);
+        if (!pFrom || !pTo) return;
+        const fullPts = [pFrom, ...(seg.points || []), pTo];
+        for (let i = 0; i < fullPts.length - 1; i++) {
+          const aPt = map.latLngToContainerPoint([fullPts[i].lat, fullPts[i].lng]);
+          const bPt = map.latLngToContainerPoint([fullPts[i + 1].lat, fullPts[i + 1].lng]);
+          const dx = bPt.x - aPt.x, dy = bPt.y - aPt.y;
+          const lenSq = dx * dx + dy * dy;
+          if (lenSq < 1e-6) continue;
+          let t = ((dropPt.x - aPt.x) * dx + (dropPt.y - aPt.y) * dy) / lenSq;
+          t = Math.max(0.03, Math.min(0.97, t));
+          const projPt = L.point(aPt.x + t * dx, aPt.y + t * dy);
+          const d = dropPt.distanceTo(projPt);
+          if (d < bestSegDist) {
+            bestSegDist = d;
+            const projLL = map.containerPointToLatLng(projPt);
+            bestHit = { segIdx, subSegIdx: i, lat: projLL.lat, lng: projLL.lng };
+          }
+        }
+      });
+
+      if (bestHit) {
+        jObj.lat = bestHit.lat;
+        jObj.lng = bestHit.lng;
+        const targetSeg = roadSegments[bestHit.segIdx];
+        const pts1 = (targetSeg.points || []).slice(0, bestHit.subSegIdx).map(p => ({ lat: p.lat, lng: p.lng }));
+        const pts2 = (targetSeg.points || []).slice(bestHit.subSegIdx).map(p => ({ lat: p.lat, lng: p.lng }));
+        roadSegments.splice(
+          bestHit.segIdx,
+          1,
+          { from: targetSeg.from, to: jRef, points: pts1, distance: calcSegmentPolylineDistance(targetSeg.from, jRef, pts1) },
+          { from: jRef, to: targetSeg.to, points: pts2, distance: calcSegmentPolylineDistance(jRef, targetSeg.to, pts2) }
+        );
+        recalcConnectedRoads(jRef);
+        renderAll();
+        pushHistory();
+        setStatus(`已将路口 #${jObj.id} 自动吸附并接入道路分岔口！`);
+        return true;
+      }
+
+      return false;
+    }
+
+    function escapeCString(str) {
+      return String(str)
+        .replace(/\\/g, '\\\\')
+        .replace(/"/g, '\\"')
+        .replace(/\r?\n/g, '\\n')
+        .replace(/\t/g, '\\t');
+    }
+
+    function computeNormalizedForExport(mergedEdges) {
+      if (spots.length === 0) return { spotCoords: [], edgePointCoords: [] };
+
+      const allGeoPts = [];
+      spots.forEach(s => allGeoPts.push({ lat: s.lat, lng: s.lng }));
+      mergedEdges.forEach(e => {
+        (e.points || []).forEach(p => allGeoPts.push({ lat: p.lat, lng: p.lng }));
+      });
+
+      if (allGeoPts.length === 1) {
+        return { spotCoords: [{ x: 0.5, y: 0.5 }], edgePointCoords: mergedEdges.map(() => []) };
+      }
+
+      let minLat = Infinity, maxLat = -Infinity;
+      let minLng = Infinity, maxLng = -Infinity;
+      let sumLat = 0;
+
+      allGeoPts.forEach(p => {
+        if (p.lat < minLat) minLat = p.lat;
+        if (p.lat > maxLat) maxLat = p.lat;
+        if (p.lng < minLng) minLng = p.lng;
+        if (p.lng > maxLng) maxLng = p.lng;
+        sumLat += p.lat;
+      });
+
+      const cosLat = isOfflineMode ? 1.0 : Math.cos((sumLat / allGeoPts.length) * Math.PI / 180.0);
+      const widthSpan = Math.max((maxLng - minLng) * cosLat, 1e-9);
+      const heightSpan = Math.max(maxLat - minLat, 1e-9);
+      const maxSpan = Math.max(widthSpan, heightSpan);
+
+      const targetRange = 0.84;
+      const xOffset = 0.08 + (targetRange - (widthSpan / maxSpan) * targetRange) * 0.5;
+      const yOffset = 0.08 + (targetRange - (heightSpan / maxSpan) * targetRange) * 0.5;
+
+      const project = (lat, lng) => ({
+        x: Math.min(0.92, Math.max(0.08, xOffset + ((lng - minLng) * cosLat / maxSpan) * targetRange)),
+        y: Math.min(0.92, Math.max(0.08, yOffset + ((maxLat - lat) / maxSpan) * targetRange))
+      });
+
+      return {
+        spotCoords: spots.map(s => project(s.lat, s.lng)),
+        edgePointCoords: mergedEdges.map(e => (e.points || []).map(p => project(p.lat, p.lng)))
+      };
+    }
+
+    function openExportCModal() {
+      const warnEl = document.getElementById('exportWarnBanner');
+      if (spots.length === 0) {
+        warnEl.style.display = 'none';
+        document.getElementById('cCodeOutput').textContent = '// 当前暂无景点数据，请先在地图上添加景点与路网！';
+        openModal('exportCModal');
+        return;
+      }
+
+      const analysis = mergeRoadNetworkForExport();
+      const { mergedEdges, typeASet, typeBSet, isolatedSpots, spotComponents } = analysis;
+
+      const reportParts = [];
+      if (typeASet.size > 0) {
+        reportParts.push(`🔴 <b>A 类（断头/未接通景点路段）</b>：<b>${typeASet.size}</b> 条（建议点击下方「体检高亮」检查是否漏了吸附）`);
+      }
+      if (typeBSet.size > 0) {
+        reportParts.push(`🟠 <b>B 类（环路/多路径冗余支路）</b>：<b>${typeBSet.size}</b> 条（受邻接矩阵限制自动跳过，可忽略）`);
+      }
+      if (isolatedSpots.length > 0) {
+        reportParts.push(`⚠️ <b>孤立景点（导出边数为 0）</b>：${isolatedSpots.map(s => `[${s.id}]${escapeHtml(s.name)}`).join('、')}`);
+      }
+      if (spotComponents.length > 1) {
+        const compDesc = spotComponents
+          .map((comp, i) => `分片${i + 1}(${comp.map(id => `[${id}]${escapeHtml(spots[id].name)}`).join(',')})`)
+          .join(' | ');
+        reportParts.push(`⚠️ <b>校园图未全连通</b>：当前分为 ${spotComponents.length} 个互不连通分片 → ${compDesc}`);
+      } else if (spots.length > 0 && typeASet.size === 0 && isolatedSpots.length === 0) {
+        reportParts.push(`✅ <b>全图连通性体检通过</b>：全部 ${spots.length} 个景点已连通为单一整体图。`);
+      }
+
+      if (reportParts.length > 0) {
+        warnEl.style.display = 'block';
+        warnEl.innerHTML = reportParts.join('<br/>');
+      } else {
+        warnEl.style.display = 'none';
+      }
+
+      const { spotCoords, edgePointCoords } = computeNormalizedForExport(mergedEdges);
+      const lines = [];
+      lines.push(`// 由新湖校区路网制图工具自动拓扑合并生成 (${spots.length} 个景点, ${mergedEdges.length} 条合并道路)`);
+      lines.push('// 1. 添加景点顶点 (归一化坐标范围 [0.08, 0.92])');
+      spots.forEach((s, i) => {
+        lines.push(
+          `AddVertex(G, "${escapeCString(s.name)}", "${escapeCString(s.desc)}", ${spotCoords[i].x.toFixed(4)}f, ${spotCoords[i].y.toFixed(4)}f); // [${i}] ${s.name}`
+        );
+      });
+      lines.push('');
+      lines.push('// 2. 添加合并后的无向道路边与折线拐点 (单位: 米)');
+      mergedEdges.forEach((e, idx) => {
+        lines.push(
+          `AddEdge(G, ${e.u}, ${e.v}, ${e.distance}); // ${spots[e.u].name} <-> ${spots[e.v].name}`
+        );
+        (edgePointCoords[idx] || []).forEach(p => {
+          lines.push(`AddEdgePoint(G, ${e.u}, ${e.v}, ${p.x.toFixed(4)}f, ${p.y.toFixed(4)}f);`);
+        });
+      });
+
+      document.getElementById('cCodeOutput').textContent = lines.join('\n');
+      openModal('exportCModal');
+    }
+
+    function copyCCode() {
+      const code = document.getElementById('cCodeOutput').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => {
+          alert('已复制 C 初始化代码到剪贴板！');
+        }).catch(() => fallbackCopy(code));
+      } else {
+        fallbackCopy(code);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      alert('已复制 C 初始化代码到剪贴板！');
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // 启动初始化
+    loadCustomLayersFromStorage();
+    if (!tryRestoreFromStorage()) {
+      initOnlineMap();
+      resetHistoryAndSave();
+    }
+    updateTopGuide();
+  </script>
+</body>
+</html>

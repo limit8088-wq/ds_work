@@ -1,0 +1,19 @@
+# 构建产物
+build/
+cmake-build-*/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.o
+*.a
+
+# 各平台可执行文件（源码仓库不收二进制）
+campus_nav
+campus_nav.exe
+
+# IDE 与系统文件
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
