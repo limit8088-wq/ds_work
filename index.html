@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>唐晓辉 · 网页简历 — 校园导航系统答辩</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF8F3; --surface:#FFFFFF; --surface2:#F1EEE6; --ink:#191D1A; --muted:#5C665E; --line:#E2DDD0;
+  --accent:#9A7B4F; --accent-ink:#7A5F36; --green:#1E4D3B; --green-light:#E6EFEA; --red:#B94A3A;
+  --radius:16px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#131512; --surface:#1C1E1B; --surface2:#242622; --ink:#EDE9DE; --muted:#A8AEA6; --line:#33352F; --accent:#C6A86A; --accent-ink:#C6A86A; --green:#7FB99E; --green-light:#1E2E27; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;font-size:16px}
+a{color:var(--green);text-underline-offset:3px}
+button,select{font:inherit;min-height:44px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:"Noto Serif SC",serif;line-height:1.25;margin:0}
+h2{font-size:28px;font-weight:900;letter-spacing:.02em}
+h3{font-size:18px;font-weight:700}
+p{margin:0}
+.mono{font-family:"JetBrains Mono",monospace}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--bg) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.topbar b{font-family:"Noto Serif SC",serif;font-size:17px}
+.topbar nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.topbar nav a{color:var(--ink);text-decoration:none;font-size:14px;padding:10px 10px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.topbar nav a:hover{background:var(--surface2)}
+
+/* hero */
+.hero{padding:52px 0 36px;border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:1.6fr .9fr;gap:36px;align-items:start}
+.kicker{font-size:13px;letter-spacing:.18em;color:var(--accent-ink);font-weight:700;margin-bottom:14px}
+.hero h1{font-size:56px;font-weight:900;letter-spacing:.04em}
+.hero .role{font-size:20px;margin-top:10px;color:var(--ink);font-weight:500}
+.hero .intro{margin-top:16px;color:var(--muted);max-width:56ch;font-size:16px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--ink);text-decoration:none;font-weight:700;font-size:15px;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.secondary{background:transparent;color:var(--ink)}
+.btn:active{transform:scale(.98)}
+.idcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.idcard h3{font-size:15px;color:var(--muted);font-family:"Noto Sans SC",sans-serif;font-weight:700;letter-spacing:.08em;margin-bottom:12px}
+.idcard dl{margin:0;display:grid;gap:10px}
+.idcard .row{display:flex;justify-content:space-between;gap:16px;border-bottom:1px dashed var(--line);padding-bottom:8px;font-size:14.5px}
+.idcard .row:last-child{border-bottom:none;padding-bottom:0}
+.idcard dt{color:var(--muted)} .idcard dd{margin:0;font-weight:700;text-align:right}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font-size:13px;border:1px solid var(--line);background:var(--surface2);padding:6px 10px;border-radius:999px}
+
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.sec-head p{color:var(--muted);font-size:14.5px;max-width:62ch}
+.num{font-family:"JetBrains Mono",monospace;color:var(--accent);font-size:13px;font-weight:600}
+
+/* resume grid */
+.resume-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h3{margin-bottom:12px}
+.card ul{margin:0;padding-left:18px;color:var(--muted)}
+.card ul li{margin:6px 0}
+.card ul li b{color:var(--ink)}
+.skill{margin:12px 0}
+.skill-top{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.skill-top span:last-child{color:var(--muted)}
+.bar{height:8px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);border-radius:999px}
+.timeline{list-style:none;margin:0;padding:0}
+.timeline li{display:grid;grid-template-columns:92px 1fr;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.timeline li:last-child{border-bottom:none}
+.timeline time{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--accent-ink);padding-top:2px}
+.timeline p{color:var(--muted);font-size:14.5px}.timeline p b{color:var(--ink)}
+
+/* demo */
+.demo{background:var(--surface);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.demo-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:16px;border-bottom:1px solid var(--line);background:var(--surface2)}
+.field{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;color:var(--muted)}
+.field select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-width:150px}
+.demo-btns{display:flex;gap:8px;flex-wrap:wrap}
+.demo-btns button{border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 16px;font-weight:700;cursor:pointer}
+.demo-btns button.primary{background:var(--green);color:#fff;border-color:var(--green)}
+@media (prefers-color-scheme: dark){ .demo-btns button.primary{color:#0F1512} }
+.demo-body{display:grid;grid-template-columns:1.65fr .85fr;min-height:360px}
+.graphbox{padding:8px;background:var(--bg)}
+.graphbox svg{width:100%;height:auto;display:block}
+.result{border-left:1px solid var(--line);padding:18px}
+.result h3{font-size:16px;margin-bottom:8px}
+.result .big{font-size:28px;font-family:"Noto Serif SC",serif;font-weight:900}
+.result p, .result li{color:var(--muted);font-size:14.5px}
+.result ol{margin:8px 0 0;padding-left:20px}
+.pathline{margin-top:12px;padding:12px;background:var(--green-light);border-radius:12px;font-size:14.5px;line-height:1.7}
+.hint{font-size:13px;color:var(--muted);padding:0 16px 14px;background:var(--surface2)}
+
+/* algo */
+.algo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.algo{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.algo .complex{display:inline-block;margin-top:10px;font-family:"JetBrains Mono",monospace;font-size:12.5px;background:var(--surface2);padding:4px 8px;border-radius:999px}
+.algo p{color:var(--muted);font-size:14.5px;margin-top:8px}
+pre{background:#171A17;color:#E8EDE6;border-radius:14px;padding:16px;overflow:auto;font-family:"JetBrains Mono",monospace;font-size:13px;line-height:1.65;margin:16px 0 0}
+pre .c{color:#9AB8A2} pre .k{color:#E8C87A}
+
+/* arch */
+.arch{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.filelist{font-family:"JetBrains Mono",monospace;font-size:13.5px;line-height:1.9;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;overflow:auto;white-space:nowrap}
+.flow{display:flex;flex-direction:column;gap:10px}
+.flow div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14.5px}
+.flow div b{display:block}
+.flow span{color:var(--accent);text-align:center;font-size:18px;line-height:1}
+
+/* features */
+.feat{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.feat article{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.feat article p{color:var(--muted);font-size:14.5px;margin-top:6px}
+
+/* timer + script */
+.defense{display:grid;grid-template-columns:.85fr 1.15fr;gap:18px;align-items:start}
+.timer{text-align:center;padding:24px}
+.timer .time{font-family:"JetBrains Mono",monospace;font-size:52px;font-weight:600;letter-spacing:.04em;margin:8px 0}
+.timer-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.timer-btns button{border-radius:999px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);padding:0 16px;font-weight:700;cursor:pointer}
+.script{list-style:none;margin:0;padding:0}
+.script li{display:grid;grid-template-columns:74px 1fr;gap:14px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.script li:last-child{border-bottom:none}
+.script time{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--accent-ink);font-weight:600}
+.script p{color:var(--muted);font-size:14.5px}.script p b{color:var(--ink)}
+
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px;display:flex;align-items:center}
+details p{color:var(--muted);padding:0 0 14px;font-size:14.5px}
+
+footer{padding:28px 0 44px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:860px){
+  .topbar-in{flex-direction:column;align-items:flex-start;gap:2px}
+  .topbar b{font-size:15px;white-space:nowrap}
+  .topbar nav{justify-content:flex-start}
+  pre{font-size:11.5px;padding:12px}
+  .filelist{white-space:normal;word-break:break-all;font-size:12.5px}
+  .hero h1{font-size:42px}
+  .hero-grid,.resume-grid,.demo-body,.algo-grid,.arch,.feat,.defense{grid-template-columns:1fr}
+  .result{border-left:none;border-top:1px solid var(--line)}
+  .topbar nav a{padding:10px 6px;font-size:13px}
+  section{padding:34px 0}
+}
+@media print{ .topbar,.demo-btns,.timer-btns{display:none} body{background:#fff} }
+</style>
+</head>
+<body>
+<header class="topbar"><div class="wrap topbar-in">
+  <b>唐晓辉 · 课程设计答辩</b>
+  <nav aria-label="页面导航">
+    <a href="#resume">简历</a><a href="#demo">功能演示</a><a href="#algo">算法</a><a href="#arch">架构</a><a href="#ai">AI 心得</a><a href="#defense">5 分钟提纲</a>
+  </nav>
+</div></header>
+
+<div class="wrap">
+  <!-- HERO -->
+  <div class="hero"><div class="hero-grid">
+    <div>
+      <p class="kicker">湛江科技学院 · 课程设计答辩 · 第 15 周</p>
+      <h1>唐晓辉</h1>
+      <p class="role">计算机科学与技术 · 目标方向：软件工程师</p>
+      <p class="intro">本次答辩项目是《校园导航系统》：一个用 C 语言 + raylib 写的桌面程序，配一个浏览器端路网制图工具。核心是把校园抽象成带权无向图，在图上做最短路径、全部路径与游览路线规划——数据结构课的图论知识，落成了一个真能点、能算、能演示的系统。</p>
+      <div class="hero-actions">
+        <a class="btn" href="#demo">▶ 直接看功能演示</a>
+        <a class="btn secondary" href="https://github.com/limit8088-wq/ds_work" target="_blank" rel="noopener">GitHub 仓库 ds_work ↗</a>
+      </div>
+      <div class="tags"><span class="tag">C 语言</span><span class="tag">图 · 邻接表</span><span class="tag">Dijkstra</span><span class="tag">DFS 回溯</span><span class="tag">raylib / raygui</span><span class="tag">CMake 跨平台</span><span class="tag">HTML / JavaScript</span></div>
+    </div>
+    <aside class="idcard" aria-label="基本信息">
+      <h3>基本信息</h3>
+      <dl>
+        <div class="row"><dt>学校</dt><dd>湛江科技学院</dd></div>
+        <div class="row"><dt>班级</dt><dd>2025级计算机科学与技术 07班</dd></div>
+        <div class="row"><dt>学号</dt><dd class="mono">2025112040726</dd></div>
+        <div class="row"><dt>答辩项目</dt><dd>校园导航系统</dd></div>
+        <div class="row"><dt>演示时长</dt><dd>5 分钟</dd></div>
+        <div class="row"><dt>运行平台</dt><dd>Windows / macOS / Linux</dd></div>
+      </dl>
+    </aside>
+  </div></div>
+
+  <!-- RESUME -->
+  <section id="resume">
+    <div class="sec-head"><div><span class="num">01 / RESUME</span><h2>个人简历</h2></div><p>大一阶段：先把 C 语言和数据结构吃透，再用一个完整项目把知识串起来。</p></div>
+    <div class="resume-grid">
+      <div class="card">
+        <h3>技能掌握</h3>
+        <div class="skill"><div class="skill-top"><span>C 语言（指针、结构体、文件读写）</span><span>熟练</span></div><div class="bar"><i style="width:85%"></i></div></div>
+        <div class="skill"><div class="skill-top"><span>数据结构（图、栈、队列、邻接表）</span><span>熟练</span></div><div class="bar"><i style="width:82%"></i></div></div>
+        <div class="skill"><div class="skill-top"><span>算法（Dijkstra、DFS、回溯、贪心）</span><span>掌握</span></div><div class="bar"><i style="width:78%"></i></div></div>
+        <div class="skill"><div class="skill-top"><span>图形界面（raylib / raygui）</span><span>掌握</span></div><div class="bar"><i style="width:72%"></i></div></div>
+        <div class="skill"><div class="skill-top"><span>前端与工具（HTML/JS、CMake、Git）</span><span>掌握</span></div><div class="bar"><i style="width:70%"></i></div></div>
+        <p style="color:var(--muted);font-size:14px;margin-top:10px">自评口径：能独立写出、能当场讲清原理、能现场改参数验证，才算“掌握”。</p>
+      </div>
+      <div class="card">
+        <h3>学习与项目经历</h3>
+        <ul class="timeline">
+          <li><time>2025 秋</time><p><b>入学 · 计算机科学与技术</b><br>系统学习 C 语言程序设计，打下指针与内存管理基础。</p></li>
+          <li><time>本学期</time><p><b>数据结构课程设计 · 校园导航系统</b><br>独立完成图建模、三种路径算法、raylib 图形界面与跨平台适配，并配套开发浏览器制图工具。</p></li>
+          <li><time>本学期</time><p><b>开源发布</b><br>项目以 CMake 工程形式发布到 GitHub（ds_work），Windows / macOS / Linux 三平台均可一键构建。</p></li>
+          <li><time>目标</time><p><b>软件工程师</b><br>大二继续夯实数据结构与算法、操作系统与计算机网络，逐步整理作品仓库。</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEMO -->
+  <section id="demo">
+    <div class="sec-head"><div><span class="num">02 / LIVE DEMO</span><h2>系统功能展示 · 现场可操作</h2></div><p>下面是与 C 程序同一套算法的网页复刻版，答辩时可直接操作：选起点和终点，分别演示三种功能。C 程序本体功能与此一一对应。</p></div>
+    <div class="demo">
+      <div class="demo-controls">
+        <label class="field">起点<select id="startSel"></select></label>
+        <label class="field">终点<select id="endSel"></select></label>
+        <div class="demo-btns">
+          <button class="primary" id="btnShort" type="button">最短路径 · Dijkstra</button>
+          <button id="btnAll" type="button">全部路径 · DFS</button>
+          <button id="btnTour" type="button">游览路线</button>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="graphbox">
+          <svg id="graph" viewBox="0 0 820 440" role="img" aria-label="校园路网示意图"></svg>
+        </div>
+        <div class="result" id="result" aria-live="polite">
+          <h3>演示说明</h3>
+          <p>路网共 <b style="color:var(--ink)">8 个地点、11 条道路</b>，边上的数字是距离（米）。</p>
+          <p style="margin-top:8px">点上方任意按钮开始演示；也可以直接在图上点两个地点设为起终点。C 程序中路网规模更大，操作方式相同：点选起终点 → 选择算法 → 路径高亮显示。</p>
+          <div class="pathline">答辩话术：先演示最短路径（最常用），再切全部路径说明 DFS，最后用游览路线收尾讲创新点。</div>
+        </div>
+      </div>
+      <p class="hint">说明：网页演示使用简化的示例路网，算法逻辑与 campus_nav.c 完全一致（Dijkstra 求最短路、DFS 回溯枚举全部路径、贪心近邻生成游览路线）。</p>
+    </div>
+
+    <div class="feat" style="margin-top:18px">
+      <article><h3>桌面端 · campus_nav.c</h3><p>raylib + raygui 图形界面：地图上点选起终点，路径实时高亮；支持最短路径、全部路径、游览路线三种模式，结果区同步显示距离与途经地点。</p></article>
+      <article><h3>浏览器端 · campus_mapper.html</h3><p>路网制图工具：在底图上打点、连边、填距离，导出路网数据供 C 程序加载。解决了“路网数据从哪来”——不用在代码里手写坐标，改地图不用改程序。</p></article>
+    </div>
+  </section>
+
+  <!-- ALGO -->
+  <section id="algo">
+    <div class="sec-head"><div><span class="num">03 / ALGORITHMS</span><h2>数据结构与核心算法</h2></div><p>老师最可能追问的部分：图怎么存、算法怎么选、复杂度多少——都在这一屏。</p></div>
+    <div class="algo-grid">
+      <article class="algo"><h3>图的存储 · 邻接表</h3><p>地点是顶点、道路是带权边，构成带权无向图。每个顶点挂一条边链表，只存真实存在的道路，稀疏校园路网下比邻接矩阵省内存，遍历邻居也更快。</p><span class="complex">空间 O(V + E)</span></article>
+      <article class="algo"><h3>最短路径 · Dijkstra</h3><p>维护 dist[] 与已确定集合，每轮取未确定顶点中 dist 最小者松弛其邻边。边权是距离、非负，所以 Dijkstra 成立；用前驱数组回溯出完整路线。本实现用线性扫描选最小点，校园地点不多，O(V²) 足够；若换成二叉堆优先队列，可优化到 O((V+E) log V)——这是答辩时可以主动提的优化方向。</p><span class="complex">时间 O(V²) · 线性选点实现</span></article>
+      <article class="algo"><h3>全部路径 · DFS + 回溯</h3><p>从起点深度优先搜索，visited[] 防环，到达终点就记录一条路径，回退时撤销标记继续探索其他分支。本质是回溯法枚举，路径数随图规模指数增长，只适合中小规模路网展示。</p><span class="complex">最坏指数级 · 需 visited 防环</span></article>
+    </div>
+    <pre><code><span class="c">// Dijkstra：选点 → 松弛 → 回溯</span>
+<span class="k">for</span> (i = 0; i &lt; n; i++) {
+    u = argmin(dist, visited);
+    visited[u] = 1;
+    <span class="k">for</span> (e = adj[u]; e; e = e-&gt;next)
+        <span class="k">if</span> (dist[u] + e-&gt;w &lt; dist[e-&gt;to]) {
+            dist[e-&gt;to] = dist[u] + e-&gt;w;
+            prev[e-&gt;to] = u;
+        }
+}</code></pre>
+    <div class="feat" style="margin-top:16px">
+      <article><h3>游览路线怎么做？</h3><p>用户勾选多个想去的地点后，从起点出发，每一步贪心选最近的未访问地点（近邻策略），最后串成一条游览顺序。它不是严格最优解（那是 TSP，NP 难），但计算快、结果直观，适合校园游览场景——答辩时要主动说清这个取舍。</p></article>
+      <article><h3>为什么不用 Floyd？</h3><p>Floyd 是 O(V³) 的全源最短路，适合一次性算所有点对；本系统每次只查一对起终点，单源 Dijkstra 更合适。能答出“按需求选算法”，比背复杂度更重要。</p></article>
+    </div>
+  </section>
+
+  <!-- ARCH -->
+  <section id="arch">
+    <div class="sec-head"><div><span class="num">04 / ARCHITECTURE</span><h2>代码框架</h2></div><p>一个 C 文件承担算法与界面，制图工具独立成页，CMake 负责跨平台构建。</p></div>
+    <div class="arch">
+      <div class="filelist">ds_work/<br>├─ campus_nav.c&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)"># 主程序：图 / 算法 / 界面</span><br>├─ raygui.h&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)"># 控件库（单头文件）</span><br>├─ campus_mapper.html <span style="color:var(--muted)"># 浏览器制图工具</span><br>├─ CMakeLists.txt&nbsp;&nbsp;<span style="color:var(--muted)"># 自动拉取 raylib 5.0</span><br>└─ README.md&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)"># 三平台构建说明</span></div>
+      <div class="flow">
+        <div><b>① 数据层</b>顶点表 + 邻接表；路网数据由制图工具导出、程序启动时加载。</div><span>↓</span>
+        <div><b>② 算法层</b>Dijkstra / DFS 全部路径 / 游览路线，三个函数共用同一张图，互不耦合界面。</div><span>↓</span>
+        <div><b>③ 界面层</b>raylib 绘图 + raygui 控件：点选起终点、切换模式、路径高亮与结果展示。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section>
+    <div class="sec-head"><div><span class="num">05 / HIGHLIGHTS</span><h2>特色与创新</h2></div></div>
+    <div class="feat">
+      <article><h3>① 制图工具与主程序打通</h3><p>多数同学把路网写死在代码里；本项目把“建图”做成可视化工具：打点、连边、导出数据，换一张地图不用改一行 C 代码，数据与程序解耦。</p></article>
+      <article><h3>② 三种算法同台对比</h3><p>同一对起终点，既能看最短路，也能看全部路径和游览顺序——把“算法之间的差别”做成了可操作、可观察的演示，而不是课本上的三段文字。</p></article>
+      <article><h3>③ 真跨平台，并修了一个真问题</h3><p>Linux 上曾出现英文数字全变方框：原因是 Noto CJK 是 .ttc 字体集合、raylib 读不了。程序里加了 TTC 解包逻辑，提取简体中文字体面重建为独立 TTF 再加载，三平台显示一致。</p></article>
+      <article><h3>④ 从能跑到能交付</h3><p>CMake 一键构建（raylib 自动下载）、README 写清三平台依赖、源码发布 GitHub——按真实软件项目的交付标准收尾，而不只是交一个 .exe。</p></article>
+    </div>
+  </section>
+
+  <!-- AI -->
+  <section id="ai">
+    <div class="sec-head"><div><span class="num">06 / AI TOOLS</span><h2>运用 AI 工具的心得</h2></div><p>原则一句话：AI 负责加速，我负责理解和验证——答辩能讲清的，才算我的。</p></div>
+    <div class="feat">
+      <article><h3>AI 做得好的：定位与体力活</h3><p>字体方框问题就是先向 AI 描述现象（中文正常、英文变方框），它提示了 .ttc 集合格式这条线索，我再查 raylib 文档验证并动手改。跨平台 CMake 模板、README 初稿这类有固定套路的工作，AI 出稿、我逐项实测，效率明显更高。</p></article>
+      <article><h3>AI 容易翻车的地方</h3><p>它给的 Dijkstra 代码曾把前驱回溯写错一版，跑出来的路径是反的——靠自己造小图手算结果才发现。所以核心算法我坚持先手写、手算验证，再让 AI 做代码审查，而不是反过来。</p></article>
+      <article><h3>我的使用流程</h3><p>① 先自己想数据结构和算法 → ② 卡住时向 AI 问思路或报错原因 → ③ 代码自己写，AI 只做审查和解释 → ④ 每段代码都能脱稿讲清、能现场改参数，才算完成。</p></article>
+      <article><h3>体会</h3><p>AI 把“查资料、试错”的时间压缩了，但替代不了理解：答辩时老师追问复杂度、追问为什么选邻接表，能答上来靠的还是自己推导。把 AI 当陪练和审稿人，而不是代笔，是这次课设最大的收获之一。</p></article>
+    </div>
+  </section>
+
+  <!-- DEFENSE -->
+  <section id="defense">
+    <div class="sec-head"><div><span class="num">07 / REHEARSAL</span><h2>5 分钟答辩提纲</h2></div><p>按这个节奏练：简历只讲 30 秒，重心放在演示和算法。</p></div>
+    <div class="defense">
+      <div class="card timer">
+        <h3>排练计时器</h3>
+        <div class="time" id="clock">05:00</div>
+        <div class="timer-btns"><button id="tStart" type="button">开始</button><button id="tPause" type="button">暂停</button><button id="tReset" type="button">重置</button></div>
+        <p style="color:var(--muted);font-size:13.5px;margin-top:12px">上台前用它完整走两遍；超时就砍简历部分，不要砍演示。</p>
+      </div>
+      <div class="card">
+        <ul class="script">
+          <li><time>0:00–0:30</time><p><b>自我介绍</b>：姓名、班级、本次项目一句话——“把校园做成一张图，在图上做导航”。（停在本页顶部）</p></li>
+          <li><time>0:30–2:30</time><p><b>功能演示</b>：切到上方演示区，依次点最短路径 → 全部路径 → 游览路线；再提一句制图工具如何换地图。</p></li>
+          <li><time>2:30–3:40</time><p><b>数据结构与算法</b>：邻接表存图、Dijkstra 松弛过程、DFS 回溯防环，主动报复杂度。</p></li>
+          <li><time>3:40–4:30</time><p><b>特色与创新</b>：制图工具解耦、跨平台与 TTC 字体问题的定位过程。</p></li>
+          <li><time>4:30–5:00</time><p><b>AI 心得收尾</b>：AI 帮定位问题、我手算验证算法；一句总结结束，留时间给提问。</p></li>
+        </ul>
+      </div>
+    </div>
+    <h3 style="margin:22px 0 4px">预想提问 · 速答</h3>
+    <details><summary>Q：为什么用邻接表，不用邻接矩阵？</summary><p>校园路网是稀疏图，道路数远小于地点数的平方。邻接表空间 O(V+E)，遍历某点邻居只需扫它的边链表；矩阵要 O(V²) 空间且遍历邻居要扫一整行。</p></details>
+    <details><summary>Q：Dijkstra 为什么要求边权非负？</summary><p>它每轮把 dist 最小的点“定稿”，前提是以后不可能再找到更短的路绕过来；出现负权边时这个前提被打破，定稿的点可能被更短路径推翻，所以负权要用 Bellman-Ford。</p></details>
+    <details><summary>Q：全部路径会不会死循环？</summary><p>不会：DFS 用 visited[] 标记当前路径上的点，走过的不再走、回退时撤销标记。这也意味着枚举的是简单路径；代价是路径数可能指数增长，所以只适合中小规模路网。</p></details>
+    <details><summary>Q：游览路线是最优的吗？</summary><p>不是。它是贪心近邻的近似解；严格最优是 TSP 问题、NP 难，地点一多就算不动。校园游览场景更看重响应速度和直观，近似解是合理的工程取舍。</p></details>
+  </section>
+</div>
+
+<footer><div class="wrap"><span>唐晓辉 · 2025级计算机科学与技术 07班 · 学号 2025112040726</span><span>源码：<a href="https://github.com/limit8088-wq/ds_work" target="_blank" rel="noopener">github.com/limit8088-wq/ds_work</a></span></div></footer>
+
+<script>
+(function(){
+  // ---- Graph data (same model as campus_nav.c: weighted undirected graph) ----
+  var nodes=[
+    {id:'gate', name:'校门', x:90, y:300},
+    {id:'lib', name:'图书馆', x:265, y:195},
+    {id:'zx', name:'知行楼', x:415, y:120},
+    {id:'zy', name:'致远楼', x:575, y:175},
+    {id:'zz', name:'致知楼', x:715, y:105},
+    {id:'food', name:'食堂', x:295, y:365},
+    {id:'dorm', name:'映采苑·宿舍', x:525, y:360},
+    {id:'gym', name:'体育馆', x:715, y:300}
+  ];
+  var edges=[
+    ['gate','lib',180],['gate','food',220],['lib','zx',160],['lib','food',200],
+    ['zx','zy',150],['zy','zz',140],['zy','dorm',190],['food','dorm',240],
+    ['dorm','gym',210],['gym','zy',170],['lib','zy',330]
+  ];
+  var byId={}; nodes.forEach(function(n){byId[n.id]=n;});
+  var adj={}; nodes.forEach(function(n){adj[n.id]=[];});
+  edges.forEach(function(e){ adj[e[0]].push({to:e[1],w:e[2]}); adj[e[1]].push({to:e[0],w:e[2]}); });
+
+  var svg=document.getElementById('graph');
+  var NS='http://www.w3.org/2000/svg';
+  function el(tag,attrs){var d=document.createElementNS(NS,tag);for(var k in attrs)d.setAttribute(k,attrs[k]);return d;}
+  // edges
+  var edgeEls={};
+  edges.forEach(function(e){
+    var a=byId[e[0]],b=byId[e[1]];
+    var g=el('g',{});
+    var line=el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'var(--line)','stroke-width':5,'stroke-linecap':'round'});
+    var mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+    var bg=el('rect',{x:mx-20,y:my-11,width:40,height:22,rx:11,fill:'var(--surface)',stroke:'var(--line)'});
+    var tx=el('text',{x:mx,y:my+4,'text-anchor':'middle','font-size':12,fill:'var(--muted)','font-family':'JetBrains Mono, monospace'});
+    tx.textContent=e[2]+'m';
+    g.appendChild(line);g.appendChild(bg);g.appendChild(tx);svg.appendChild(g);
+    edgeEls[e[0]+'|'+e[1]]=line; edgeEls[e[1]+'|'+e[0]]=line;
+  });
+  // nodes
+  var nodeEls={};
+  nodes.forEach(function(n){
+    var g=el('g',{cursor:'pointer'});
+    var c=el('circle',{cx:n.x,cy:n.y,r:17,fill:'var(--surface)',stroke:'var(--green)','stroke-width':2.5});
+    var t=el('text',{x:n.x,y:n.y-26,'text-anchor':'middle','font-size':14,'font-weight':700,fill:'var(--ink)'});
+    t.textContent=n.name;
+    g.appendChild(c);g.appendChild(t);svg.appendChild(g);
+    nodeEls[n.id]={g:g,c:c};
+    g.addEventListener('click',function(){ pickNode(n.id); });
+  });
+
+  var startSel=document.getElementById('startSel'), endSel=document.getElementById('endSel');
+  nodes.forEach(function(n){
+    var o1=document.createElement('option');o1.value=n.id;o1.textContent=n.name;startSel.appendChild(o1);
+    var o2=document.createElement('option');o2.value=n.id;o2.textContent=n.name;endSel.appendChild(o2);
+  });
+  startSel.value='gate'; endSel.value='zz';
+  var pickPhase=0;
+  function pickNode(id){
+    if(pickPhase===0){ startSel.value=id; pickPhase=1; }
+    else{ endSel.value=id; pickPhase=0; runShort(); }
+    markEnds();
+  }
+  function markEnds(){
+    nodes.forEach(function(n){ nodeEls[n.id].c.setAttribute('fill','var(--surface)'); nodeEls[n.id].c.setAttribute('r',17); });
+    var s=nodeEls[startSel.value].c; s.setAttribute('fill','#1E4D3B'); s.setAttribute('r',19);
+    var e=nodeEls[endSel.value].c; if(endSel.value!==startSel.value){ e.setAttribute('fill','#B94A3A'); e.setAttribute('r',19); }
+  }
+  startSel.addEventListener('change',markEnds); endSel.addEventListener('change',markEnds);
+
+  function resetEdges(){
+    for(var k in edgeEls){ edgeEls[k].setAttribute('stroke','var(--line)'); edgeEls[k].setAttribute('stroke-width',5); }
+  }
+  function paintPath(path,color){
+    resetEdges();
+    for(var i=0;i<path.length-1;i++){
+      var l=edgeEls[path[i]+'|'+path[i+1]];
+      if(l){ l.setAttribute('stroke',color||'#9A7B4F'); l.setAttribute('stroke-width',7); }
+    }
+  }
+  function names(path){ return path.map(function(id){return byId[id].name;}).join(' → '); }
+
+  function dijkstra(s,t){
+    var dist={},prev={},vis={};
+    nodes.forEach(function(n){dist[n.id]=Infinity;});
+    dist[s]=0;
+    while(true){
+      var u=null,best=Infinity;
+      nodes.forEach(function(n){ if(!vis[n.id]&&dist[n.id]<best){best=dist[n.id];u=n.id;} });
+      if(u===null) break; vis[u]=true; if(u===t) break;
+      adj[u].forEach(function(e){ if(dist[u]+e.w<dist[e.to]){dist[e.to]=dist[u]+e.w;prev[e.to]=u;} });
+    }
+    if(dist[t]===Infinity) return null;
+    var path=[],cur=t; while(cur){path.unshift(cur); if(cur===s)break; cur=prev[cur];}
+    return {path:path,dist:dist[t]};
+  }
+  function allPaths(s,t){
+    var res=[],stack=[s],vis={}; vis[s]=true;
+    (function dfs(u){
+      if(res.length>=200) return;
+      if(u===t){ res.push(stack.slice()); return; }
+      adj[u].forEach(function(e){ if(!vis[e.to]){ vis[e.to]=true; stack.push(e.to); dfs(e.to); stack.pop(); vis[e.to]=false; } });
+    })(s);
+    return res;
+  }
+  function pathDist(p){ var d=0; for(var i=0;i<p.length-1;i++){ for(var j=0;j<adj[p[i]].length;j++){ if(adj[p[i]][j].to===p[i+1]){d+=adj[p[i]][j].w;break;} } } return d; }
+
+  var result=document.getElementById('result');
+  function runShort(){
+    var s=startSel.value,t=endSel.value;
+    if(s===t){ result.innerHTML='<h3>最短路径 · Dijkstra</h3><p>起点和终点是同一地点，请换一个终点。</p>'; return; }
+    var r=dijkstra(s,t); if(!r) return;
+    paintPath(r.path);
+    result.innerHTML='<h3>最短路径 · Dijkstra</h3><div class="big">'+r.dist+' 米</div><div class="pathline">'+names(r.path)+'</div><p style="margin-top:10px">讲解点：每轮取 dist 最小的点定稿，再松弛它的邻边；prev[] 记录前驱，最后倒推出这条路线。</p>';
+  }
+  function runAll(){
+    var s=startSel.value,t=endSel.value;
+    if(s===t){ result.innerHTML='<h3>全部路径 · DFS</h3><p>起点和终点是同一地点，请换一个终点。</p>'; return; }
+    var ps=allPaths(s,t);
+    ps.sort(function(a,b){return pathDist(a)-pathDist(b);});
+    var show=ps.slice(0,5);
+    var html='<h3>全部路径 · DFS 回溯</h3><div class="big">共 '+ps.length+' 条</div><ol>';
+    show.forEach(function(p){ html+='<li>'+names(p)+'（'+pathDist(p)+' 米）</li>'; });
+    html+='</ol><p style="margin-top:8px">列表按距离排序，前 5 条如上；最短的那条与 Dijkstra 结果一致——正好互相验证。</p>';
+    result.innerHTML=html;
+    if(show.length) paintPath(show[0].path);
+  }
+  function runTour(){
+    var s=startSel.value;
+    var unvisited=nodes.map(function(n){return n.id;}).filter(function(id){return id!==s;});
+    var route=[s],cur=s,total=0;
+    while(unvisited.length){
+      var bestId=null,bestD=Infinity,bestPath=null;
+      unvisited.forEach(function(id){ var r=dijkstra(cur,id); if(r&&r.dist<bestD){bestD=r.dist;bestId=id;bestPath=r.path;} });
+      if(!bestId) break;
+      for(var i=1;i<bestPath.length;i++) route.push(bestPath[i]);
+      total+=bestD; cur=bestId;
+      unvisited=unvisited.filter(function(id){return id!==bestId;});
+    }
+    paintPath(route,'#1E4D3B');
+    result.innerHTML='<h3>游览路线 · 贪心近邻</h3><div class="big">全程约 '+total+' 米</div><div class="pathline">'+names(route)+'</div><p style="margin-top:10px">讲解点：从起点出发，每步去最近的未到地点。这是近似解而非最优解（最优是 TSP，NP 难）——主动说清取舍，是加分项。</p>';
+  }
+  document.getElementById('btnShort').addEventListener('click',runShort);
+  document.getElementById('btnAll').addEventListener('click',runAll);
+  document.getElementById('btnTour').addEventListener('click',runTour);
+  markEnds();
+
+  // ---- 5-minute rehearsal timer ----
+  var remain=300, timer=null, clock=document.getElementById('clock');
+  function render(){ var m=Math.floor(remain/60), s=remain%60; clock.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; clock.style.color = remain<=30 && remain>0 ? 'var(--red)' : ''; }
+  document.getElementById('tStart').addEventListener('click',function(){
+    if(timer) return;
+    timer=setInterval(function(){ if(remain>0){ remain--; render(); } if(remain===0){ clearInterval(timer); timer=null; clock.textContent='时间到'; } },1000);
+  });
+  document.getElementById('tPause').addEventListener('click',function(){ clearInterval(timer); timer=null; });
+  document.getElementById('tReset').addEventListener('click',function(){ clearInterval(timer); timer=null; remain=300; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
