@@ -6,14 +6,23 @@ CMakeFiles/
 cmake_install.cmake
 Makefile
 *.o
+*.obj
 *.a
+*.lib
+*.pdb
 
 # 各平台可执行文件（源码仓库不收二进制）
 campus_nav
 campus_nav.exe
 
+# 运行期截图
+campus_shot_*.png
+
 # IDE 与系统文件
+.vs/
 .vscode/
 .idea/
+*.user
+*.suo
 *.DS_Store
 Thumbs.db
