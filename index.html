@@ -171,12 +171,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <p class="kicker">湛江科技学院 · 课程设计答辩 · 第 15 周</p>
       <h1>唐晓辉</h1>
       <p class="role">计算机科学与技术 · 目标方向：软件工程师</p>
-      <p class="intro">本次答辩项目是《校园导航系统》：一个用 C 语言 + raylib 写的桌面程序，配一个浏览器端路网制图工具。核心是把校园抽象成带权无向图，在图上做最短路径、全部路径与游览路线规划——数据结构课的图论知识，落成了一个真能点、能算、能演示的系统。</p>
+      <p class="intro">本次答辩项目是《校园导航系统》：一个用 C 语言 + raylib 写的桌面程序，配一个浏览器端路网制图工具。程序内置新湖校区 30 个地点、407 条道路，核心是把校园抽象成带权无向图，在图上做最短路径、全部路径与游览路线规划——数据结构课的图论知识，落成了一个真能点、能算、能演示的系统。</p>
       <div class="hero-actions">
         <a class="btn" href="#demo">▶ 直接看功能演示</a>
         <a class="btn secondary" href="https://github.com/limit8088-wq/ds_work" target="_blank" rel="noopener">GitHub 仓库 ds_work ↗</a>
       </div>
-      <div class="tags"><span class="tag">C 语言</span><span class="tag">图 · 邻接表</span><span class="tag">Dijkstra</span><span class="tag">DFS 回溯</span><span class="tag">raylib / raygui</span><span class="tag">CMake 跨平台</span><span class="tag">HTML / JavaScript</span></div>
+      <div class="tags"><span class="tag">C 语言</span><span class="tag">图 · 邻接矩阵</span><span class="tag">Dijkstra</span><span class="tag">DFS 回溯</span><span class="tag">raylib / raygui</span><span class="tag">CMake 跨平台</span><span class="tag">HTML / JavaScript</span></div>
     </div>
     <aside class="idcard" aria-label="基本信息">
       <h3>基本信息</h3>
@@ -235,17 +235,17 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         </div>
         <div class="result" id="result" aria-live="polite">
           <h3>演示说明</h3>
-          <p>路网共 <b style="color:var(--ink)">8 个地点、11 条道路</b>，边上的数字是距离（米）。</p>
+          <p>演示路网取自程序真实数据：<b style="color:var(--ink)">8 个地点、11 条道路</b>，边上的数字是真实距离（米）。</p>
           <p style="margin-top:8px">点上方任意按钮开始演示；也可以直接在图上点两个地点设为起终点。C 程序中路网规模更大，操作方式相同：点选起终点 → 选择算法 → 路径高亮显示。</p>
           <div class="pathline">答辩话术：先演示最短路径（最常用），再切全部路径说明 DFS，最后用游览路线收尾讲创新点。</div>
         </div>
       </div>
-      <p class="hint">说明：网页演示使用简化的示例路网，算法逻辑与 campus_nav.c 完全一致（Dijkstra 求最短路、DFS 回溯枚举全部路径、贪心近邻生成游览路线）。</p>
+      <p class="hint">说明：网页演示取自 C 程序真实路网的子集——地点名、位置与距离与 campus_data.c 一致；完整路网为 30 个地点、407 条道路。算法逻辑与程序完全一致（Dijkstra 求最短路、DFS 回溯枚举全部路径、贪心近邻生成游览路线）。</p>
     </div>
 
     <div class="feat" style="margin-top:18px">
-      <article><h3>桌面端 · campus_nav.c</h3><p>raylib + raygui 图形界面：地图上点选起终点，路径实时高亮；支持最短路径、全部路径、游览路线三种模式，结果区同步显示距离与途经地点。</p></article>
-      <article><h3>浏览器端 · campus_mapper.html</h3><p>路网制图工具：在底图上打点、连边、填距离，导出路网数据供 C 程序加载。解决了“路网数据从哪来”——不用在代码里手写坐标，改地图不用改程序。</p></article>
+      <article><h3>桌面端 · src/main.c</h3><p>raylib + raygui 图形界面：高德矢量 / 卫星双图层一键切换，地图上点选起终点、支持途经点，路径实时高亮；搜索带联想、景点介绍卡片、邻接矩阵查看、鹰眼小地图、日间 / 夜间主题、截图导出。</p></article>
+      <article><h3>浏览器端 · tools/campus_mapper.html</h3><p>路网制图工具：Leaflet + 高德瓦片免 Key，在底图上打点、连边、填距离，导出 C 代码编进程序；还支持导入本地图片离线标定。解决了“路网数据从哪来”——不用在代码里手写坐标，改地图不用改程序。</p></article>
     </div>
   </section>
 
@@ -253,18 +253,19 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <section id="algo">
     <div class="sec-head"><div><span class="num">03 / ALGORITHMS</span><h2>数据结构与核心算法</h2></div><p>老师最可能追问的部分：图怎么存、算法怎么选、复杂度多少——都在这一屏。</p></div>
     <div class="algo-grid">
-      <article class="algo"><h3>图的存储 · 邻接表</h3><p>地点是顶点、道路是带权边，构成带权无向图。每个顶点挂一条边链表，只存真实存在的道路，稀疏校园路网下比邻接矩阵省内存，遍历邻居也更快。</p><span class="complex">空间 O(V + E)</span></article>
-      <article class="algo"><h3>最短路径 · Dijkstra</h3><p>维护 dist[] 与已确定集合，每轮取未确定顶点中 dist 最小者松弛其邻边。边权是距离、非负，所以 Dijkstra 成立；用前驱数组回溯出完整路线。本实现用线性扫描选最小点，校园地点不多，O(V²) 足够；若换成二叉堆优先队列，可优化到 O((V+E) log V)——这是答辩时可以主动提的优化方向。</p><span class="complex">时间 O(V²) · 线性选点实现</span></article>
-      <article class="algo"><h3>全部路径 · DFS + 回溯</h3><p>从起点深度优先搜索，visited[] 防环，到达终点就记录一条路径，回退时撤销标记继续探索其他分支。本质是回溯法枚举，路径数随图规模指数增长，只适合中小规模路网展示。</p><span class="complex">最坏指数级 · 需 visited 防环</span></article>
+      <article class="algo"><h3>图的存储 · 邻接矩阵</h3><p>地点是顶点、道路是带权边，构成带权无向图。程序用 int adj[50][50] 存边权，INF（999999）表示两点不直连；每条道路的折线拐点另存一份 edgePts[50][50] 供绘图用。地点只有 30 个，矩阵查任意两点是否直连、距离多少都是 O(1)，Dijkstra 与 DFS 直接扫数组实现，简单可靠。</p><span class="complex">空间 O(V²) · 查边 O(1)</span></article>
+      <article class="algo"><h3>最短路径 · Dijkstra</h3><p>维护 dist[] 与已确定集合，每轮取未确定顶点中 dist 最小者定稿，再扫描它的矩阵行松弛邻点。边权是距离、非负，所以 Dijkstra 成立；用前驱数组回溯出完整路线。本实现用线性扫描选最小点，校园地点不多，O(V²) 足够；若换成二叉堆优先队列，可优化到 O((V+E) log V)——这是答辩时可以主动提的优化方向。</p><span class="complex">时间 O(V²) · 线性选点实现</span></article>
+      <article class="algo"><h3>全部路径 · DFS + 回溯</h3><p>从起点深度优先搜索，visited[] 防环，到达终点就记录一条路径，回退时撤销标记继续探索其他分支。本质是回溯法枚举，路径数随图规模指数增长；程序用 MAX_PATHS = 500 封顶保存条数、结果按距离排序分页展示，防止大图卡顿。</p><span class="complex">最坏指数级 · 需 visited 防环</span></article>
     </div>
-    <pre><code><span class="c">// Dijkstra：选点 → 松弛 → 回溯</span>
+    <pre><code><span class="c">// Dijkstra：选点 → 松弛 → 回溯（邻接矩阵实现）</span>
 <span class="k">for</span> (i = 0; i &lt; n; i++) {
-    u = argmin(dist, visited);
+    u = argmin(dist, visited);  <span class="c">// 线性扫描取最小点</span>
     visited[u] = 1;
-    <span class="k">for</span> (e = adj[u]; e; e = e-&gt;next)
-        <span class="k">if</span> (dist[u] + e-&gt;w &lt; dist[e-&gt;to]) {
-            dist[e-&gt;to] = dist[u] + e-&gt;w;
-            prev[e-&gt;to] = u;
+    <span class="k">for</span> (v = 0; v &lt; n; v++)
+        <span class="k">if</span> (!visited[v] &amp;&amp; adj[u][v] &lt; INF &amp;&amp;
+            dist[u] + adj[u][v] &lt; dist[v]) {
+            dist[v] = dist[u] + adj[u][v];
+            prev[v] = u;
         }
 }</code></pre>
     <div class="feat" style="margin-top:16px">
@@ -275,12 +276,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
   <!-- ARCH -->
   <section id="arch">
-    <div class="sec-head"><div><span class="num">04 / ARCHITECTURE</span><h2>代码框架</h2></div><p>一个 C 文件承担算法与界面，制图工具独立成页，CMake 负责跨平台构建。</p></div>
+    <div class="sec-head"><div><span class="num">04 / ARCHITECTURE</span><h2>代码框架</h2></div><p>算法、数据、界面分在四个源文件里，制图工具独立成页，CMake 负责跨平台构建。</p></div>
     <div class="arch">
-      <div class="filelist">ds_work/<br>├─ campus_nav.c&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)"># 主程序：图 / 算法 / 界面</span><br>├─ raygui.h&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)"># 控件库（单头文件）</span><br>├─ campus_mapper.html <span style="color:var(--muted)"># 浏览器制图工具</span><br>├─ CMakeLists.txt&nbsp;&nbsp;<span style="color:var(--muted)"># 自动拉取 raylib 5.0</span><br>└─ README.md&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)"># 三平台构建说明</span></div>
+      <div class="filelist">ds_work/<br>├─ src/<br>│&nbsp;&nbsp;├─ main.c&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)"># 界面与交互：raylib + raygui</span><br>│&nbsp;&nbsp;├─ campus_algo.c&nbsp;&nbsp;<span style="color:var(--muted)"># Dijkstra / DFS / 游览路线 / 查询</span><br>│&nbsp;&nbsp;├─ campus_data.c&nbsp;&nbsp;<span style="color:var(--muted)"># 30 个地点与 407 条道路数据</span><br>│&nbsp;&nbsp;└─ campus_graph.h&nbsp;<span style="color:var(--muted)"># 图结构与算法接口</span><br>├─ third_party/raygui.h <span style="color:var(--muted)"># raygui 4.0 单头文件 GUI 库</span><br>├─ assets/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)"># 高德矢量 + 卫星底图</span><br>├─ tools/campus_mapper.html <span style="color:var(--muted)"># 浏览器制图工具</span><br>├─ CMakeLists.txt&nbsp;&nbsp;<span style="color:var(--muted)"># 自动拉取 raylib 5.0</span><br>└─ README.md&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--muted)"># 三平台构建说明</span></div>
       <div class="flow">
-        <div><b>① 数据层</b>顶点表 + 邻接表；路网数据由制图工具导出、程序启动时加载。</div><span>↓</span>
-        <div><b>② 算法层</b>Dijkstra / DFS 全部路径 / 游览路线，三个函数共用同一张图，互不耦合界面。</div><span>↓</span>
+        <div><b>① 数据层</b>顶点表 + 邻接矩阵 + 道路折线；制图工具导出 C 代码，编进 campus_data.c，随程序一起编译。</div><span>↓</span>
+        <div><b>② 算法层</b>Dijkstra / DFS 全部路径 / 游览路线 / 途经点，四个算法共用同一张图，互不耦合界面。</div><span>↓</span>
         <div><b>③ 界面层</b>raylib 绘图 + raygui 控件：点选起终点、切换模式、路径高亮与结果展示。</div>
       </div>
     </div>
@@ -294,6 +295,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <article><h3>② 三种算法同台对比</h3><p>同一对起终点，既能看最短路，也能看全部路径和游览顺序——把“算法之间的差别”做成了可操作、可观察的演示，而不是课本上的三段文字。</p></article>
       <article><h3>③ 真跨平台，并修了一个真问题</h3><p>Linux 上曾出现英文数字全变方框：原因是 Noto CJK 是 .ttc 字体集合、raylib 读不了。程序里加了 TTC 解包逻辑，提取简体中文字体面重建为独立 TTF 再加载，三平台显示一致。</p></article>
       <article><h3>④ 从能跑到能交付</h3><p>CMake 一键构建（raylib 自动下载）、README 写清三平台依赖、源码发布 GitHub——按真实软件项目的交付标准收尾，而不只是交一个 .exe。</p></article>
+      <article><h3>⑤ 卫星图层是实测修好的</h3><p>卫星底图曾全黑：文件读到了，但 raylib 默认没开 JPG 解码。定位后把底图转成 PNG、走程序自带的 PNG 回退，重新编译实测显示正常；还顺手修了 CMakeLists 里一个 3.24 才有的选项，让 README 写的 CMake 3.16+ 真正可用。</p></article>
     </div>
   </section>
 
@@ -304,7 +306,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <article><h3>AI 做得好的：定位与体力活</h3><p>字体方框问题就是先向 AI 描述现象（中文正常、英文变方框），它提示了 .ttc 集合格式这条线索，我再查 raylib 文档验证并动手改。跨平台 CMake 模板、README 初稿这类有固定套路的工作，AI 出稿、我逐项实测，效率明显更高。</p></article>
       <article><h3>AI 容易翻车的地方</h3><p>它给的 Dijkstra 代码曾把前驱回溯写错一版，跑出来的路径是反的——靠自己造小图手算结果才发现。所以核心算法我坚持先手写、手算验证，再让 AI 做代码审查，而不是反过来。</p></article>
       <article><h3>我的使用流程</h3><p>① 先自己想数据结构和算法 → ② 卡住时向 AI 问思路或报错原因 → ③ 代码自己写，AI 只做审查和解释 → ④ 每段代码都能脱稿讲清、能现场改参数，才算完成。</p></article>
-      <article><h3>体会</h3><p>AI 把“查资料、试错”的时间压缩了，但替代不了理解：答辩时老师追问复杂度、追问为什么选邻接表，能答上来靠的还是自己推导。把 AI 当陪练和审稿人，而不是代笔，是这次课设最大的收获之一。</p></article>
+      <article><h3>体会</h3><p>AI 把“查资料、试错”的时间压缩了，但替代不了理解：答辩时老师追问复杂度、追问为什么选邻接矩阵，能答上来靠的还是自己推导。把 AI 当陪练和审稿人，而不是代笔，是这次课设最大的收获之一。</p></article>
     </div>
   </section>
 
@@ -322,14 +324,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <ul class="script">
           <li><time>0:00–0:30</time><p><b>自我介绍</b>：姓名、班级、本次项目一句话——“把校园做成一张图，在图上做导航”。（停在本页顶部）</p></li>
           <li><time>0:30–2:30</time><p><b>功能演示</b>：切到上方演示区，依次点最短路径 → 全部路径 → 游览路线；再提一句制图工具如何换地图。</p></li>
-          <li><time>2:30–3:40</time><p><b>数据结构与算法</b>：邻接表存图、Dijkstra 松弛过程、DFS 回溯防环，主动报复杂度。</p></li>
-          <li><time>3:40–4:30</time><p><b>特色与创新</b>：制图工具解耦、跨平台与 TTC 字体问题的定位过程。</p></li>
+          <li><time>2:30–3:40</time><p><b>数据结构与算法</b>：邻接矩阵存图、Dijkstra 松弛过程、DFS 回溯防环，主动报复杂度。</p></li>
+          <li><time>3:40–4:30</time><p><b>特色与创新</b>：制图工具解耦、TTC 字体与卫星图两个真实 Bug 的定位过程。</p></li>
           <li><time>4:30–5:00</time><p><b>AI 心得收尾</b>：AI 帮定位问题、我手算验证算法；一句总结结束，留时间给提问。</p></li>
         </ul>
       </div>
     </div>
     <h3 style="margin:22px 0 4px">预想提问 · 速答</h3>
-    <details><summary>Q：为什么用邻接表，不用邻接矩阵？</summary><p>校园路网是稀疏图，道路数远小于地点数的平方。邻接表空间 O(V+E)，遍历某点邻居只需扫它的边链表；矩阵要 O(V²) 空间且遍历邻居要扫一整行。</p></details>
+    <details><summary>Q：为什么用邻接矩阵，不用邻接表？</summary><p>地点只有 30 个（上限 50），矩阵 50×50 个 int 才 10KB，空间完全不是问题；矩阵查任意两点是否直连、距离多少都是 O(1)，Dijkstra 每轮松弛直接扫一行数组，代码简单、不易出错。邻接表的优势在存稀疏大图省内存，这里用不上；真要上万个点，才值得换邻接表。</p></details>
     <details><summary>Q：Dijkstra 为什么要求边权非负？</summary><p>它每轮把 dist 最小的点“定稿”，前提是以后不可能再找到更短的路绕过来；出现负权边时这个前提被打破，定稿的点可能被更短路径推翻，所以负权要用 Bellman-Ford。</p></details>
     <details><summary>Q：全部路径会不会死循环？</summary><p>不会：DFS 用 visited[] 标记当前路径上的点，走过的不再走、回退时撤销标记。这也意味着枚举的是简单路径；代价是路径数可能指数增长，所以只适合中小规模路网。</p></details>
     <details><summary>Q：游览路线是最优的吗？</summary><p>不是。它是贪心近邻的近似解；严格最优是 TSP 问题、NP 难，地点一多就算不动。校园游览场景更看重响应速度和直观，近似解是合理的工程取舍。</p></details>
@@ -340,21 +342,21 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <script>
 (function(){
-  // ---- Graph data (same model as campus_nav.c: weighted undirected graph) ----
+  // ---- Graph data (same model as CampusGraph in src/campus_data.c: weighted undirected graph) ----
   var nodes=[
-    {id:'gate', name:'校门', x:90, y:300},
-    {id:'lib', name:'图书馆', x:265, y:195},
-    {id:'zx', name:'知行楼', x:415, y:120},
-    {id:'zy', name:'致远楼', x:575, y:175},
-    {id:'zz', name:'致知楼', x:715, y:105},
-    {id:'food', name:'食堂', x:295, y:365},
-    {id:'dorm', name:'映采苑·宿舍', x:525, y:360},
-    {id:'gym', name:'体育馆', x:715, y:300}
+    {id:'zx', name:'知行楼', x:542, y:204},
+    {id:'lib', name:'图书馆', x:426, y:213},
+    {id:'yf1', name:'一饭', x:414, y:329},
+    {id:'yf2', name:'二饭', x:636, y:110},
+    {id:'dorm', name:'B3B4_映采苑', x:221, y:395},
+    {id:'track', name:'一期运动场', x:198, y:290},
+    {id:'pool', name:'游泳池', x:286, y:258},
+    {id:'express', name:'G栋快递站', x:546, y:66}
   ];
   var edges=[
-    ['gate','lib',180],['gate','food',220],['lib','zx',160],['lib','food',200],
-    ['zx','zy',150],['zy','zz',140],['zy','dorm',190],['food','dorm',240],
-    ['dorm','gym',210],['gym','zy',170],['lib','zy',330]
+    ['zx','lib',329],['track','pool',438],['yf2','express',481],['dorm','track',490],
+    ['lib','pool',513],['yf1','dorm',595],['zx','yf2',688],['yf1','pool',644],
+    ['lib','yf1',665],['dorm','pool',726],['lib','express',749]
   ];
   var byId={}; nodes.forEach(function(n){byId[n.id]=n;});
   var adj={}; nodes.forEach(function(n){adj[n.id]=[];});
@@ -393,7 +395,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     var o1=document.createElement('option');o1.value=n.id;o1.textContent=n.name;startSel.appendChild(o1);
     var o2=document.createElement('option');o2.value=n.id;o2.textContent=n.name;endSel.appendChild(o2);
   });
-  startSel.value='gate'; endSel.value='zz';
+  startSel.value='zx'; endSel.value='dorm';
   var pickPhase=0;
   function pickNode(id){
     if(pickPhase===0){ startSel.value=id; pickPhase=1; }
@@ -450,7 +452,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     if(s===t){ result.innerHTML='<h3>最短路径 · Dijkstra</h3><p>起点和终点是同一地点，请换一个终点。</p>'; return; }
     var r=dijkstra(s,t); if(!r) return;
     paintPath(r.path);
-    result.innerHTML='<h3>最短路径 · Dijkstra</h3><div class="big">'+r.dist+' 米</div><div class="pathline">'+names(r.path)+'</div><p style="margin-top:10px">讲解点：每轮取 dist 最小的点定稿，再松弛它的邻边；prev[] 记录前驱，最后倒推出这条路线。</p>';
+    result.innerHTML='<h3>最短路径 · Dijkstra</h3><div class="big">'+r.dist+' 米</div><div class="pathline">'+names(r.path)+'</div><p style="margin-top:10px">讲解点：每轮取 dist 最小的点定稿，再扫描它的矩阵行松弛邻点；prev[] 记录前驱，最后倒推出这条路线。</p>';
   }
   function runAll(){
     var s=startSel.value,t=endSel.value;
@@ -462,7 +464,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     show.forEach(function(p){ html+='<li>'+names(p)+'（'+pathDist(p)+' 米）</li>'; });
     html+='</ol><p style="margin-top:8px">列表按距离排序，前 5 条如上；最短的那条与 Dijkstra 结果一致——正好互相验证。</p>';
     result.innerHTML=html;
-    if(show.length) paintPath(show[0].path);
+    if(show.length) paintPath(show[0]);
   }
   function runTour(){
     var s=startSel.value;
