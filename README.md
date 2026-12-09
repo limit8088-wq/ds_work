@@ -31,7 +31,7 @@
 │   └── raygui.h             # raygui 4.0 单头文件 GUI 库
 ├── assets/
 │   ├── campus_bg_vec.png    # 高德 17 级矢量底图
-│   └── campus_bg_sat.jpg    # 高德 17 级卫星影像（含路网标注）
+│   └── campus_bg_sat.png    # 高德 17 级卫星影像（含路网标注）
 └── tools/
     └── campus_mapper.html   # 浏览器端高德/OSM 路网制图工具
 ```
